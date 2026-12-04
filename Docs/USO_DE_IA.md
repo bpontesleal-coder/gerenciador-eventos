@@ -81,6 +81,8 @@ Cada skill define: tarefa, pré-condições, comandos, critérios de sucesso, co
 | 13 | Teste do player apagando o temporário falhou | O evento "janela fechada" do Swing chega depois do `dispose()`; o teste passou a esperar a fila do Swing antes de conferir, sem `sleep` |
 | 14 | Script de acentuação alterou nomes de colunas e arquivos (`conteúdo`, `vídeo-praia.mp4`) | Nomes técnicos restaurados manualmente; nos testes a acentuação foi aplicada só em comentários e títulos |
 | 15 | Organização exigida (`.agent`, `Docs`, `Scripts`, `Src`) | `pom.xml` configurado com `sourceDirectory`/`testSourceDirectory` em `Src/`; scripts, hooks e documentos atualizados |
+| 16 | Relatórios de execução real ficavam só em `target/` (pasta temporária, fora da entrega) | Cópia dos relatórios Surefire e JaCoCo em `Docs/relatorios/`, sem as propriedades da máquina |
+| 17 | "Login inválido" no Windows com as contas de teste | O agente extraiu o programa do instalador e confirmou o login num banco novo; a causa era um `eventos.db` antigo reaproveitado. Sem mudança de código: README ganhou a seção "Problemas comuns" |
 
 ## 7. Revisão humana (preencher pelos integrantes antes da entrega)
 O enunciado deixa a responsabilidade pelo código com o grupo. Checklist sugerido:

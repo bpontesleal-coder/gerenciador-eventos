@@ -67,6 +67,15 @@ Para recomeçar do zero basta apagar o arquivo `eventos.db`.
 As senhas acima existem **somente neste README**. No código e no script de dados iniciais ficam apenas
 os hashes PBKDF2 com salt (o teste `SEG-05` garante isso).
 
+**Problemas comuns: "Login ou senha inválidos" com as contas acima**
+- Os dados de demonstração só são criados quando o banco está **vazio**. Se já existir um `eventos.db`
+  de uma execução anterior (com usuários ou senhas alterados), ele é reaproveitado. Feche o programa,
+  renomeie `%USERPROFILE%\.gerenciador-eventos\eventos.db` (Windows) ou `~/.gerenciador-eventos/eventos.db`
+  e abra de novo: um banco novo é criado com as contas desta tabela.
+- Use o ícone de olho do campo de senha para conferir o que foi digitado (Caps Lock, Num Lock de notebook
+  ou espaço extra ao colar).
+- Após 5 tentativas erradas o login fica bloqueado por 1 minuto (proteção contra tentativa e erro).
+
 ## 5. Roteiro de verificação (item 11.2 do enunciado)
 1. `mvn clean package` e `java -jar target/gerenciador-eventos.jar`.
 2. Entrar como **admin**: aba Usuários (filtros por nome/login/perfil, novo, editar, ativar/desativar, redefinir senha, excluir).
