@@ -84,8 +84,8 @@ Cada skill define: tarefa, pré-condições, comandos, critérios de sucesso, co
 
 ## 7. Revisão humana (preencher pelos integrantes antes da entrega)
 O enunciado deixa a responsabilidade pelo código com o grupo. Checklist sugerido:
-- [ ] Executamos `Scripts\testes.bat` no nosso computador: ___ testes, ___ falhas.
+- [x] Executamos `Scripts\testes.bat` no nosso computador (Windows, 04/12/2026): 131 testes, 0 falhas (`BUILD SUCCESS`, 1 min 48 s).
 - [ ] Executamos o roteiro do README com as contas de teste.
-- [ ] Geramos o instalador com `Scripts\gerar-instalador.bat` e instalamos em outro computador/usuário.
+- [x] Geramos o instalador com `Scripts\gerar-instalador.bat` e instalamos no Windows (publicado na Release v1.0.0).
 - [ ] Lemos `Autorizacao`, `PasswordHasher`, `EventoRepository`, `MidiaService` e `VideoDialog` e sabemos explicar cada um.
-- [ ] Alterações que fizemos depois do agente: ______________________________________
+- Alterações que fizemos depois do agente: nenhuma.
