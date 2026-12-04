@@ -7,6 +7,11 @@ Aplicação desktop em **Java 17 + Swing** para cadastrar, organizar, consultar 
 
 ![Tela do autor](Docs/imagens/03-autor-meus-eventos.png)
 
+## Download (Windows)
+Instalador pronto: [GerenciadorEventos-1.0.0.exe](https://github.com/bpontesleal-coder/gerenciador-eventos/releases/download/v1.0.0/GerenciadorEventos-1.0.0.exe)
+(página da [Release v1.0.0](https://github.com/bpontesleal-coder/gerenciador-eventos/releases/tag/v1.0.0)).
+Já traz o Java embutido: basta instalar e abrir pelo menu Iniciar. As contas de teste estão na seção 4.
+
 ## 1. Requisitos
 | Item | Versão | Observação |
 |---|---|---|
