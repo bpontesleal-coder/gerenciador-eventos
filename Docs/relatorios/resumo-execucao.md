@@ -1,22 +1,22 @@
 # Resumo da execução real dos testes e da cobertura
 
-Gerado em 04/12/2026 17:29 a partir de `mvn clean verify` (Scripts/testes.sh).
+Gerado em 04/12/2026 20:02 a partir de `mvn clean verify` (Scripts/testes.sh).
 
 | Classe de teste | Testes | Falhas | Erros | Ignorados | Tempo (s) |
 |---|---|---|---|---|---|
-| blackbox.CaixaPretaTest | 63 | 0 | 0 | 0 | 8.4 |
-| e2e.InterfaceGraficaE2ETest | 6 | 0 | 0 | 0 | 6.101 |
-| e2e.RoteiroProfessorE2ETest | 1 | 0 | 0 | 0 | 0.615 |
-| integration.ExportacaoIntegrationTest | 5 | 0 | 0 | 0 | 0.508 |
-| integration.RepositoriosIntegrationTest | 6 | 0 | 0 | 0 | 0.122 |
-| integration.ServicosIntegrationTest | 7 | 0 | 0 | 0 | 0.817 |
-| seguranca.AuditoriaSegurancaTest | 9 | 0 | 0 | 0 | 1.054 |
-| unit.ArquiteturaTest | 5 | 0 | 0 | 0 | 0.028 |
-| unit.EventoServiceTest | 7 | 0 | 0 | 0 | 0.919 |
-| unit.MidiaServiceTest | 6 | 0 | 0 | 0 | 0.08 |
-| unit.PasswordHasherTest | 3 | 0 | 0 | 0 | 0.414 |
-| unit.UsuarioServiceTest | 8 | 0 | 0 | 0 | 0.19 |
-| unit.ValidacoesTest | 5 | 0 | 0 | 0 | 0.01 |
+| blackbox.CaixaPretaTest | 63 | 0 | 0 | 0 | 6.581 |
+| e2e.InterfaceGraficaE2ETest | 6 | 0 | 0 | 0 | 9.218 |
+| e2e.RoteiroProfessorE2ETest | 1 | 0 | 0 | 0 | 0.405 |
+| integration.ExportacaoIntegrationTest | 5 | 0 | 0 | 0 | 0.376 |
+| integration.RepositoriosIntegrationTest | 6 | 0 | 0 | 0 | 0.113 |
+| integration.ServicosIntegrationTest | 7 | 0 | 0 | 0 | 0.65 |
+| seguranca.AuditoriaSegurancaTest | 9 | 0 | 0 | 0 | 0.749 |
+| unit.ArquiteturaTest | 5 | 0 | 0 | 0 | 0.026 |
+| unit.EventoServiceTest | 7 | 0 | 0 | 0 | 1.317 |
+| unit.MidiaServiceTest | 6 | 0 | 0 | 0 | 0.071 |
+| unit.PasswordHasherTest | 3 | 0 | 0 | 0 | 0.308 |
+| unit.UsuarioServiceTest | 8 | 0 | 0 | 0 | 0.127 |
+| unit.ValidacoesTest | 5 | 0 | 0 | 0 | 0.009 |
 | **Total** | **131** | **0** | **0** | **0** | |
 
 ## Cobertura JaCoCo por pacote

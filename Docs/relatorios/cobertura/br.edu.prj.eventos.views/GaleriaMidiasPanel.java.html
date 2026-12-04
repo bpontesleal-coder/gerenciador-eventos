@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GaleriaMidiasPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">GaleriaMidiasPanel.java</span></div><h1>GaleriaMidiasPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.MidiaController;
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Midia;
+import br.edu.prj.eventos.entities.TipoMidia;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+/**
+ * Galeria de imagens (miniaturas) e lista de vídeos de um evento.
+ * Usada em &quot;Mídias do evento&quot; (autor, com inclusão/remoção) e em &quot;Detalhes&quot; (somente leitura).
+ */
+public class GaleriaMidiasPanel extends JPanel {
+
+    private final ContextoTela ctx;
+    private final long eventoId;
+<span class="fc" id="L46">    private final DefaultListModel&lt;Midia&gt; imagens = new DefaultListModel&lt;&gt;();</span>
+<span class="fc" id="L47">    private final DefaultListModel&lt;Midia&gt; videos = new DefaultListModel&lt;&gt;();</span>
+<span class="fc" id="L48">    private final JList&lt;Midia&gt; listaImagens = Tema.comNome(new JList&lt;&gt;(imagens), &quot;listaImagens&quot;);</span>
+<span class="fc" id="L49">    private final JList&lt;Midia&gt; listaVideos = Tema.comNome(new JList&lt;&gt;(videos), &quot;listaVideos&quot;);</span>
+<span class="fc" id="L50">    private final Map&lt;Long, ImageIcon&gt; miniaturas = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L51">    private final Icon iconeVideo = Icones.VIDEO.tamanho(22);</span>
+
+    public GaleriaMidiasPanel(ContextoTela ctx, long eventoId, boolean editavel) {
+<span class="fc" id="L54">        super(new BorderLayout(6, 6));</span>
+<span class="fc" id="L55">        this.ctx = ctx;</span>
+<span class="fc" id="L56">        this.eventoId = eventoId;</span>
+
+<span class="fc" id="L58">        listaImagens.setLayoutOrientation(JList.HORIZONTAL_WRAP);</span>
+<span class="fc" id="L59">        listaImagens.setVisibleRowCount(-1);</span>
+<span class="fc" id="L60">        listaImagens.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="fc" id="L61">        listaImagens.setCellRenderer(new DefaultListCellRenderer() {</span>
+            @Override
+            public Component getListCellRendererComponent(JList&lt;?&gt; l, Object v, int i, boolean sel, boolean foco) {
+<span class="nc" id="L64">                JLabel lbl = (JLabel) super.getListCellRendererComponent(l, v, i, sel, foco);</span>
+<span class="nc" id="L65">                Midia m = (Midia) v;</span>
+<span class="nc" id="L66">                lbl.setIcon(miniaturas.get(m.getId()));</span>
+<span class="nc" id="L67">                lbl.setText(m.getNomeArquivo());</span>
+<span class="nc" id="L68">                lbl.setVerticalTextPosition(JLabel.BOTTOM);</span>
+<span class="nc" id="L69">                lbl.setHorizontalTextPosition(JLabel.CENTER);</span>
+<span class="nc" id="L70">                lbl.setPreferredSize(new Dimension(150, 140));</span>
+<span class="nc" id="L71">                lbl.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));</span>
+<span class="nc" id="L72">                return lbl;</span>
+            }
+        });
+<span class="fc" id="L75">        listaVideos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);</span>
+<span class="fc" id="L76">        listaVideos.setCellRenderer(new DefaultListCellRenderer() {</span>
+            @Override
+            public Component getListCellRendererComponent(JList&lt;?&gt; l, Object v, int i, boolean sel, boolean foco) {
+<span class="nc" id="L79">                JLabel lbl = (JLabel) super.getListCellRendererComponent(l, v, i, sel, foco);</span>
+<span class="nc" id="L80">                Midia m = (Midia) v;</span>
+<span class="nc" id="L81">                lbl.setIcon(iconeVideo);</span>
+<span class="nc" id="L82">                lbl.setText(m.getNomeArquivo() + &quot;  (&quot; + Formatos.tamanho(m.getTamanho()) + &quot;)&quot;);</span>
+<span class="nc" id="L83">                return lbl;</span>
+            }
+        });
+
+<span class="fc" id="L87">        JScrollPane spImg = new JScrollPane(listaImagens);</span>
+<span class="fc" id="L88">        spImg.setBorder(BorderFactory.createTitledBorder(&quot;Imagens (duplo clique para ampliar)&quot;));</span>
+<span class="fc" id="L89">        spImg.setPreferredSize(new Dimension(640, 320));</span>
+<span class="fc" id="L90">        JScrollPane spVid = new JScrollPane(listaVideos);</span>
+<span class="fc" id="L91">        spVid.setBorder(BorderFactory.createTitledBorder(&quot;Vídeos (duplo clique para reproduzir)&quot;));</span>
+<span class="fc" id="L92">        spVid.setPreferredSize(new Dimension(640, 120));</span>
+<span class="fc" id="L93">        JPanel centro = new JPanel(new BorderLayout(4, 4));</span>
+<span class="fc" id="L94">        centro.add(spImg, BorderLayout.CENTER);</span>
+<span class="fc" id="L95">        centro.add(spVid, BorderLayout.SOUTH);</span>
+<span class="fc" id="L96">        add(centro, BorderLayout.CENTER);</span>
+
+<span class="fc" id="L98">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));</span>
+<span class="fc" id="L99">        JButton ampliar = Tema.comNome(Tema.botao(&quot;Ampliar imagem&quot;, Icones.IMAGEM), &quot;botaoAmpliar&quot;);</span>
+<span class="fc" id="L100">        JButton reproduzir = Tema.comNome(Tema.botao(&quot;Reproduzir vídeo&quot;, Icones.PLAY), &quot;botaoReproduzir&quot;);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (editavel) {</span>
+<span class="fc" id="L102">            JButton adicionar = Tema.comNome(Tema.botaoPrimario(&quot;Adicionar mídias&quot;, Icones.ADICIONAR),</span>
+                    &quot;botaoAdicionarMidia&quot;);
+<span class="fc" id="L104">            JButton remover = Tema.comNome(Tema.botao(&quot;Remover selecionada&quot;, Icones.EXCLUIR), &quot;botaoRemoverMidia&quot;);</span>
+<span class="fc" id="L105">            botoes.add(adicionar);</span>
+<span class="fc" id="L106">            botoes.add(remover);</span>
+<span class="pc" id="L107">            adicionar.addActionListener(e -&gt; adicionar());</span>
+<span class="pc" id="L108">            remover.addActionListener(e -&gt; remover());</span>
+        }
+<span class="fc" id="L110">        botoes.add(ampliar);</span>
+<span class="fc" id="L111">        botoes.add(reproduzir);</span>
+<span class="fc" id="L112">        JLabel formatos = new JLabel(&quot;&lt;html&gt;&lt;small&gt;Imagens: jpg, png, gif, bmp (até 10 MB) | &quot;</span>
+                + &quot;Vídeos: mp4 e m4v no player interno; mov, avi, mkv e webm no reprodutor do sistema (até 50 MB)&lt;/small&gt;&lt;/html&gt;&quot;);
+<span class="fc" id="L114">        JPanel sul = new JPanel(new GridLayout(2, 1));</span>
+<span class="fc" id="L115">        sul.add(botoes);</span>
+<span class="fc" id="L116">        sul.add(formatos);</span>
+<span class="fc" id="L117">        add(sul, BorderLayout.SOUTH);</span>
+
+<span class="pc" id="L119">        ampliar.addActionListener(e -&gt; ampliar());</span>
+<span class="pc" id="L120">        reproduzir.addActionListener(e -&gt; reproduzir());</span>
+<span class="fc" id="L121">        listaImagens.addMouseListener(cliqueDuplo(this::ampliar));</span>
+<span class="fc" id="L122">        listaVideos.addMouseListener(cliqueDuplo(this::reproduzir));</span>
+<span class="fc" id="L123">        listaImagens.addListSelectionListener(e -&gt; {</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">            if (!listaImagens.isSelectionEmpty()) {</span>
+<span class="nc" id="L125">                listaVideos.clearSelection();</span>
+            }
+<span class="nc" id="L127">        });</span>
+<span class="fc" id="L128">        listaVideos.addListSelectionListener(e -&gt; {</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (!listaVideos.isSelectionEmpty()) {</span>
+<span class="nc" id="L130">                listaImagens.clearSelection();</span>
+            }
+<span class="nc" id="L132">        });</span>
+<span class="fc" id="L133">        carregar();</span>
+<span class="fc" id="L134">    }</span>
+
+    private static MouseAdapter cliqueDuplo(Runnable acao) {
+<span class="fc" id="L137">        return new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="nc bnc" id="L140" title="All 2 branches missed.">                if (e.getClickCount() == 2) {</span>
+<span class="nc" id="L141">                    acao.run();</span>
+                }
+<span class="nc" id="L143">            }</span>
+        };
+    }
+
+    public final void carregar() {
+<span class="fc" id="L148">        imagens.clear();</span>
+<span class="fc" id="L149">        videos.clear();</span>
+<span class="fc" id="L150">        Resposta&lt;List&lt;Midia&gt;&gt; r = ctx.midias().listar(eventoId, null);</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (!r.isSucesso()) {</span>
+<span class="nc" id="L152">            ctx.mensagens().erro(this, r.getMensagem());</span>
+<span class="nc" id="L153">            return;</span>
+        }
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        for (Midia m : r.getDados()) {</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">            if (m.getTipo() == TipoMidia.IMAGEM) {</span>
+<span class="fc" id="L157">                miniaturas.computeIfAbsent(m.getId(), this::gerarMiniatura);</span>
+<span class="fc" id="L158">                imagens.addElement(m);</span>
+            } else {
+<span class="fc" id="L160">                videos.addElement(m);</span>
+            }
+<span class="fc" id="L162">        }</span>
+<span class="fc" id="L163">    }</span>
+
+    private ImageIcon gerarMiniatura(long midiaId) {
+<span class="fc" id="L166">        BufferedImage img = lerImagem(midiaId);</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        if (img == null) {</span>
+<span class="nc" id="L168">            return null;</span>
+        }
+<span class="fc" id="L170">        double escala = Math.min(130.0 / img.getWidth(), 100.0 / img.getHeight());</span>
+<span class="fc" id="L171">        int w = Math.max(1, (int) (img.getWidth() * escala));</span>
+<span class="fc" id="L172">        int h = Math.max(1, (int) (img.getHeight() * escala));</span>
+<span class="fc" id="L173">        return new ImageIcon(img.getScaledInstance(w, h, Image.SCALE_SMOOTH));</span>
+    }
+
+    private BufferedImage lerImagem(long midiaId) {
+<span class="fc" id="L177">        Resposta&lt;Midia&gt; r = ctx.midias().abrir(midiaId);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        if (!r.isSucesso()) {</span>
+<span class="nc" id="L179">            return null;</span>
+        }
+        try {
+<span class="fc" id="L182">            return ImageIO.read(new ByteArrayInputStream(r.getDados().getConteudo()));</span>
+<span class="nc" id="L183">        } catch (IOException e) {</span>
+<span class="nc" id="L184">            return null;</span>
+        }
+    }
+
+    private void adicionar() {
+<span class="nc" id="L189">        JFileChooser fc = new JFileChooser();</span>
+<span class="nc" id="L190">        fc.setMultiSelectionEnabled(true);</span>
+<span class="nc" id="L191">        fc.setFileFilter(new FileNameExtensionFilter(&quot;Imagens e vídeos&quot;, MidiaController.extensoesAceitas()));</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {</span>
+<span class="nc" id="L193">            return;</span>
+        }
+<span class="nc" id="L195">        adicionarArquivos(fc.getSelectedFiles());</span>
+<span class="nc" id="L196">    }</span>
+
+    /** Separado do seletor de arquivos para poder ser usado nos testes E2E. */
+    public void adicionarArquivos(File[] arquivos) {
+<span class="fc" id="L200">        Resposta&lt;List&lt;String&gt;&gt; r = ctx.midias().adicionar(eventoId, arquivos);</span>
+<span class="fc" id="L201">        String msg = r.getMensagem();</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">        if (!r.getDados().isEmpty()) {</span>
+<span class="nc" id="L203">            msg += &quot;\n\nNão foram adicionados:\n - &quot; + String.join(&quot;\n - &quot;, r.getDados());</span>
+<span class="nc" id="L204">            ctx.mensagens().erro(this, msg);</span>
+        } else {
+<span class="fc" id="L206">            ctx.mensagens().info(this, msg);</span>
+        }
+<span class="fc" id="L208">        carregar();</span>
+<span class="fc" id="L209">    }</span>
+
+    private Midia selecionada() {
+<span class="nc" id="L212">        Midia m = listaImagens.getSelectedValue();</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">        if (m == null) {</span>
+<span class="nc" id="L214">            m = listaVideos.getSelectedValue();</span>
+        }
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (m == null) {</span>
+<span class="nc" id="L217">            ctx.mensagens().erro(this, &quot;Selecione uma imagem ou um vídeo.&quot;);</span>
+        }
+<span class="nc" id="L219">        return m;</span>
+    }
+
+    private void remover() {
+<span class="nc" id="L223">        Midia m = selecionada();</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        if (m == null) {</span>
+<span class="nc" id="L225">            return;</span>
+        }
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        if (!ctx.mensagens().confirmar(this, &quot;Remover a mídia \&quot;&quot; + m.getNomeArquivo() + &quot;\&quot; do evento?&quot;)) {</span>
+<span class="nc" id="L228">            return;</span>
+        }
+<span class="nc" id="L230">        Resposta&lt;Void&gt; r = ctx.midias().remover(m.getId());</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="nc" id="L232">            miniaturas.remove(m.getId());</span>
+<span class="nc" id="L233">            carregar();</span>
+        } else {
+<span class="nc" id="L235">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="nc" id="L237">    }</span>
+
+    private void ampliar() {
+<span class="nc" id="L240">        Midia m = listaImagens.getSelectedValue();</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        if (m == null) {</span>
+<span class="nc" id="L242">            ctx.mensagens().erro(this, &quot;Selecione uma imagem.&quot;);</span>
+<span class="nc" id="L243">            return;</span>
+        }
+<span class="nc" id="L245">        BufferedImage img = lerImagem(m.getId());</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">        if (img == null) {</span>
+<span class="nc" id="L247">            ctx.mensagens().erro(this, &quot;Não foi possível abrir a imagem.&quot;);</span>
+<span class="nc" id="L248">            return;</span>
+        }
+<span class="nc" id="L250">        new ImagemDialog(SwingUtilities.getWindowAncestor(this), m.getNomeArquivo(), img).setVisible(true);</span>
+<span class="nc" id="L251">    }</span>
+
+    private void reproduzir() {
+<span class="nc" id="L254">        Midia sel = listaVideos.getSelectedValue();</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (sel == null) {</span>
+<span class="nc" id="L256">            ctx.mensagens().erro(this, &quot;Selecione um vídeo.&quot;);</span>
+<span class="nc" id="L257">            return;</span>
+        }
+<span class="nc" id="L259">        Resposta&lt;Midia&gt; r = ctx.midias().abrir(sel.getId());</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        if (!r.isSucesso()) {</span>
+<span class="nc" id="L261">            ctx.mensagens().erro(this, r.getMensagem());</span>
+<span class="nc" id="L262">            return;</span>
+        }
+<span class="nc" id="L264">        String erro = ReprodutorVideo.reproduzir(SwingUtilities.getWindowAncestor(this), r.getDados());</span>
+<span class="nc bnc" id="L265" title="All 2 branches missed.">        if (erro != null) {</span>
+<span class="nc" id="L266">            ctx.mensagens().erro(this, erro);</span>
+        }
+<span class="nc" id="L268">    }</span>
+
+    public int getQuantidadeImagens() {
+<span class="fc" id="L271">        return imagens.size();</span>
+    }
+
+    public int getQuantidadeVideos() {
+<span class="fc" id="L275">        return videos.size();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

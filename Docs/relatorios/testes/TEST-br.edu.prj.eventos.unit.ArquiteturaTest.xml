@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.026" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="dependenciasProibidas(String, String)[1]" classname="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.011"/>
+  <testcase name="dependenciasProibidas(String, String)[2]" classname="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.002"/>
+  <testcase name="dependenciasProibidas(String, String)[3]" classname="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.002"/>
+  <testcase name="dependenciasProibidas(String, String)[4]" classname="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.002"/>
+  <testcase name="dependenciasProibidas(String, String)[5]" classname="br.edu.prj.eventos.unit.ArquiteturaTest" time="0.001"/>
+</testsuite>

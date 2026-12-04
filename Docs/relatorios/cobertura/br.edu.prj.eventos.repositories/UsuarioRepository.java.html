@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repositories</a> &gt; <span class="el_source">UsuarioRepository.java</span></div><h1>UsuarioRepository.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repositories;
+
+import br.edu.prj.eventos.entities.Perfil;
+import br.edu.prj.eventos.entities.Usuario;
+import br.edu.prj.eventos.infra.DataAccessException;
+import br.edu.prj.eventos.infra.Database;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Acesso à tabela &quot;usuarios&quot;. Todo SQL é fixo e usa parâmetros &quot;?&quot; (PreparedStatement). */
+public class UsuarioRepository {
+
+    private static final String INSERIR =
+            &quot;INSERT INTO usuarios (nome, login, senha_hash, salt, perfil, ativo) VALUES (?, ?, ?, ?, ?, ?)&quot;;
+    private static final String ATUALIZAR =
+            &quot;UPDATE usuarios SET nome = ?, login = ?, perfil = ?, ativo = ? WHERE id = ?&quot;;
+    private static final String ATUALIZAR_SENHA =
+            &quot;UPDATE usuarios SET senha_hash = ?, salt = ? WHERE id = ?&quot;;
+    private static final String EXCLUIR = &quot;DELETE FROM usuarios WHERE id = ?&quot;;
+    private static final String POR_ID = &quot;SELECT * FROM usuarios WHERE id = ?&quot;;
+    private static final String POR_LOGIN = &quot;SELECT * FROM usuarios WHERE login = ?&quot;;
+    private static final String EXISTE_LOGIN = &quot;SELECT COUNT(*) FROM usuarios WHERE login = ? AND id &lt;&gt; ?&quot;;
+    private static final String LISTAR = &quot;&quot;&quot;
+            SELECT * FROM usuarios
+             WHERE (? IS NULL OR nome LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR login LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR perfil = ?)
+             ORDER BY nome COLLATE NOCASE
+            &quot;&quot;&quot;;
+    private static final String CONTAR_EVENTOS = &quot;SELECT COUNT(*) FROM eventos WHERE autor_id = ?&quot;;
+    private static final String CONTAR_ADMINS_ATIVOS =
+            &quot;SELECT COUNT(*) FROM usuarios WHERE perfil = 'ADMINISTRADOR' AND ativo = 1&quot;;
+    private static final String CONTAR = &quot;SELECT COUNT(*) FROM usuarios&quot;;
+
+    private final Database db;
+
+<span class="fc" id="L43">    public UsuarioRepository(Database db) {</span>
+<span class="fc" id="L44">        this.db = db;</span>
+<span class="fc" id="L45">    }</span>
+
+    public Usuario inserir(Usuario u) {
+<span class="fc" id="L48">        try (Connection c = db.getConnection();</span>
+<span class="fc" id="L49">             PreparedStatement ps = c.prepareStatement(INSERIR, Statement.RETURN_GENERATED_KEYS)) {</span>
+<span class="fc" id="L50">            ps.setString(1, u.getNome());</span>
+<span class="fc" id="L51">            ps.setString(2, u.getLogin());</span>
+<span class="fc" id="L52">            ps.setString(3, u.getSenhaHash());</span>
+<span class="fc" id="L53">            ps.setString(4, u.getSalt());</span>
+<span class="fc" id="L54">            ps.setString(5, u.getPerfil().name());</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            ps.setInt(6, u.isAtivo() ? 1 : 0);</span>
+<span class="fc" id="L56">            ps.executeUpdate();</span>
+<span class="fc" id="L57">            try (ResultSet rs = ps.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                if (rs.next()) {</span>
+<span class="fc" id="L59">                    u.setId(rs.getLong(1));</span>
+                }
+            }
+<span class="fc" id="L62">            return u;</span>
+<span class="fc" id="L63">        } catch (SQLException e) {</span>
+<span class="fc" id="L64">            throw new DataAccessException(&quot;Erro ao inserir usuário&quot;, e);</span>
+        }
+    }
+
+    public void atualizar(Usuario u) {
+<span class="fc" id="L69">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(ATUALIZAR)) {</span>
+<span class="fc" id="L70">            ps.setString(1, u.getNome());</span>
+<span class="fc" id="L71">            ps.setString(2, u.getLogin());</span>
+<span class="fc" id="L72">            ps.setString(3, u.getPerfil().name());</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">            ps.setInt(4, u.isAtivo() ? 1 : 0);</span>
+<span class="fc" id="L74">            ps.setLong(5, u.getId());</span>
+<span class="fc" id="L75">            ps.executeUpdate();</span>
+<span class="nc" id="L76">        } catch (SQLException e) {</span>
+<span class="nc" id="L77">            throw new DataAccessException(&quot;Erro ao atualizar usuário&quot;, e);</span>
+<span class="fc" id="L78">        }</span>
+<span class="fc" id="L79">    }</span>
+
+    public void atualizarSenha(long id, String hash, String salt) {
+<span class="fc" id="L82">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(ATUALIZAR_SENHA)) {</span>
+<span class="fc" id="L83">            ps.setString(1, hash);</span>
+<span class="fc" id="L84">            ps.setString(2, salt);</span>
+<span class="fc" id="L85">            ps.setLong(3, id);</span>
+<span class="fc" id="L86">            ps.executeUpdate();</span>
+<span class="nc" id="L87">        } catch (SQLException e) {</span>
+<span class="nc" id="L88">            throw new DataAccessException(&quot;Erro ao atualizar senha&quot;, e);</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">    }</span>
+
+    public void excluir(long id) {
+<span class="fc" id="L93">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXCLUIR)) {</span>
+<span class="fc" id="L94">            ps.setLong(1, id);</span>
+<span class="fc" id="L95">            ps.executeUpdate();</span>
+<span class="nc" id="L96">        } catch (SQLException e) {</span>
+<span class="nc" id="L97">            throw new DataAccessException(&quot;Erro ao excluir usuário&quot;, e);</span>
+<span class="fc" id="L98">        }</span>
+<span class="fc" id="L99">    }</span>
+
+    public Optional&lt;Usuario&gt; buscarPorId(long id) {
+<span class="fc" id="L102">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(POR_ID)) {</span>
+<span class="fc" id="L103">            ps.setLong(1, id);</span>
+<span class="fc" id="L104">            return primeiro(ps);</span>
+<span class="nc" id="L105">        } catch (SQLException e) {</span>
+<span class="nc" id="L106">            throw new DataAccessException(&quot;Erro ao buscar usuário&quot;, e);</span>
+        }
+    }
+
+    public Optional&lt;Usuario&gt; buscarPorLogin(String login) {
+<span class="fc" id="L111">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(POR_LOGIN)) {</span>
+<span class="fc" id="L112">            ps.setString(1, login);</span>
+<span class="fc" id="L113">            return primeiro(ps);</span>
+<span class="nc" id="L114">        } catch (SQLException e) {</span>
+<span class="nc" id="L115">            throw new DataAccessException(&quot;Erro ao buscar usuário&quot;, e);</span>
+        }
+    }
+
+    /** Verifica se o login já existe em outro usuário (na edição, ignora o próprio id). */
+    public boolean existeLogin(String login, Long ignorarId) {
+<span class="fc" id="L121">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXISTE_LOGIN)) {</span>
+<span class="fc" id="L122">            ps.setString(1, login);</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">            ps.setLong(2, ignorarId == null ? -1 : ignorarId);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">            return contar(ps) &gt; 0;</span>
+<span class="nc" id="L125">        } catch (SQLException e) {</span>
+<span class="nc" id="L126">            throw new DataAccessException(&quot;Erro ao verificar login&quot;, e);</span>
+        }
+    }
+
+    /** Lista usuários; filtros nulos ou vazios são ignorados. */
+    public List&lt;Usuario&gt; listar(String nome, String login, Perfil perfil) {
+<span class="fc" id="L132">        String padraoNome = Sql.contem(nome);</span>
+<span class="fc" id="L133">        String padraoLogin = Sql.contem(login);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        String nomePerfil = perfil == null ? null : perfil.name();</span>
+<span class="fc" id="L135">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(LISTAR)) {</span>
+<span class="fc" id="L136">            ps.setString(1, padraoNome);</span>
+<span class="fc" id="L137">            ps.setString(2, padraoNome);</span>
+<span class="fc" id="L138">            ps.setString(3, padraoLogin);</span>
+<span class="fc" id="L139">            ps.setString(4, padraoLogin);</span>
+<span class="fc" id="L140">            ps.setString(5, nomePerfil);</span>
+<span class="fc" id="L141">            ps.setString(6, nomePerfil);</span>
+<span class="fc" id="L142">            List&lt;Usuario&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L143">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">                while (rs.next()) {</span>
+<span class="fc" id="L145">                    lista.add(mapear(rs));</span>
+                }
+            }
+<span class="fc" id="L148">            return lista;</span>
+<span class="nc" id="L149">        } catch (SQLException e) {</span>
+<span class="nc" id="L150">            throw new DataAccessException(&quot;Erro ao listar usuários&quot;, e);</span>
+        }
+    }
+
+    public int contarEventosDoAutor(long autorId) {
+<span class="fc" id="L155">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(CONTAR_EVENTOS)) {</span>
+<span class="fc" id="L156">            ps.setLong(1, autorId);</span>
+<span class="fc" id="L157">            return contar(ps);</span>
+<span class="nc" id="L158">        } catch (SQLException e) {</span>
+<span class="nc" id="L159">            throw new DataAccessException(&quot;Erro ao contar eventos&quot;, e);</span>
+        }
+    }
+
+    public int contarAdministradoresAtivos() {
+<span class="nc" id="L164">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(CONTAR_ADMINS_ATIVOS)) {</span>
+<span class="nc" id="L165">            return contar(ps);</span>
+<span class="nc" id="L166">        } catch (SQLException e) {</span>
+<span class="nc" id="L167">            throw new DataAccessException(&quot;Erro ao contar administradores&quot;, e);</span>
+        }
+    }
+
+    public int contar() {
+<span class="fc" id="L172">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(CONTAR)) {</span>
+<span class="fc" id="L173">            return contar(ps);</span>
+<span class="nc" id="L174">        } catch (SQLException e) {</span>
+<span class="nc" id="L175">            throw new DataAccessException(&quot;Erro ao contar usuários&quot;, e);</span>
+        }
+    }
+
+    private int contar(PreparedStatement ps) throws SQLException {
+<span class="fc" id="L180">        try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">            return rs.next() ? rs.getInt(1) : 0;</span>
+        }
+    }
+
+    private Optional&lt;Usuario&gt; primeiro(PreparedStatement ps) throws SQLException {
+<span class="fc" id="L186">        try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();</span>
+        }
+    }
+
+    private Usuario mapear(ResultSet rs) throws SQLException {
+<span class="fc" id="L192">        Usuario u = new Usuario();</span>
+<span class="fc" id="L193">        u.setId(rs.getLong(&quot;id&quot;));</span>
+<span class="fc" id="L194">        u.setNome(rs.getString(&quot;nome&quot;));</span>
+<span class="fc" id="L195">        u.setLogin(rs.getString(&quot;login&quot;));</span>
+<span class="fc" id="L196">        u.setSenhaHash(rs.getString(&quot;senha_hash&quot;));</span>
+<span class="fc" id="L197">        u.setSalt(rs.getString(&quot;salt&quot;));</span>
+<span class="fc" id="L198">        u.setPerfil(Perfil.valueOf(rs.getString(&quot;perfil&quot;)));</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        u.setAtivo(rs.getInt(&quot;ativo&quot;) == 1);</span>
+<span class="fc" id="L200">        return u;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

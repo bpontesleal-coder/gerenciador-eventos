@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompartilhamentoDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">CompartilhamentoDialog.java</span></div><h1>CompartilhamentoDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Compartilhamento;
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.Usuario;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.AbstractTableModel;
+
+/** Tela &quot;Compartilhamento&quot;: concessão e revogação do acesso de visualizadores. */
+public class CompartilhamentoDialog extends JDialog {
+
+    private final ContextoTela ctx;
+    private final Evento evento;
+<span class="fc" id="L28">    private final JComboBox&lt;Usuario&gt; visualizadores = Tema.comNome(new JComboBox&lt;&gt;(), &quot;comboVisualizadores&quot;);</span>
+<span class="fc" id="L29">    private final ModeloAutorizados modelo = new ModeloAutorizados();</span>
+<span class="fc" id="L30">    private final JTable tabela = Tema.comNome(new JTable(modelo), &quot;tabelaAutorizados&quot;);</span>
+
+    public CompartilhamentoDialog(Window pai, ContextoTela ctx, Evento evento) {
+<span class="fc" id="L33">        super(pai, &quot;Compartilhamento&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="fc" id="L34">        this.ctx = ctx;</span>
+<span class="fc" id="L35">        this.evento = evento;</span>
+
+<span class="fc" id="L37">        JPanel topo = new JPanel(new FlowLayout(FlowLayout.LEFT));</span>
+<span class="fc" id="L38">        topo.setBorder(BorderFactory.createTitledBorder(&quot;Conceder acesso&quot;));</span>
+<span class="fc" id="L39">        topo.add(new JLabel(&quot;Visualizador:&quot;));</span>
+<span class="fc" id="L40">        topo.add(visualizadores);</span>
+<span class="fc" id="L41">        JButton compartilhar = Tema.comNome(Tema.botaoPrimario(&quot;Compartilhar&quot;, Icones.COMPARTILHAR),</span>
+                &quot;botaoConcederAcesso&quot;);
+<span class="fc" id="L43">        topo.add(compartilhar);</span>
+
+<span class="fc" id="L45">        Tema.estilizarTabela(tabela);</span>
+<span class="fc" id="L46">        JScrollPane sp = new JScrollPane(tabela);</span>
+<span class="fc" id="L47">        sp.setBorder(BorderFactory.createTitledBorder(&quot;Pessoas autorizadas&quot;));</span>
+
+<span class="fc" id="L49">        JButton revogar = Tema.comNome(Tema.botao(&quot;Revogar acesso&quot;, Icones.REVOGAR), &quot;botaoRevogar&quot;);</span>
+<span class="fc" id="L50">        JButton fechar = Tema.botao(&quot;Fechar&quot;, Icones.CANCELAR);</span>
+<span class="fc" id="L51">        JPanel sul = new JPanel(new FlowLayout(FlowLayout.RIGHT));</span>
+<span class="fc" id="L52">        sul.add(revogar);</span>
+<span class="fc" id="L53">        sul.add(fechar);</span>
+
+<span class="fc" id="L55">        JPanel centro = new JPanel(new BorderLayout(6, 6));</span>
+<span class="fc" id="L56">        centro.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));</span>
+<span class="fc" id="L57">        centro.add(topo, BorderLayout.NORTH);</span>
+<span class="fc" id="L58">        centro.add(sp, BorderLayout.CENTER);</span>
+<span class="fc" id="L59">        centro.add(sul, BorderLayout.SOUTH);</span>
+
+<span class="fc" id="L61">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L62">        raiz.add(Tema.cabecalho(&quot;Compartilhar: &quot; + evento.getNome(),</span>
+                &quot;Sem compartilhamentos, o evento é privado&quot;, Icones.COMPARTILHAR), BorderLayout.NORTH);
+<span class="fc" id="L64">        raiz.add(centro, BorderLayout.CENTER);</span>
+<span class="fc" id="L65">        setContentPane(raiz);</span>
+
+<span class="fc" id="L67">        compartilhar.addActionListener(e -&gt; compartilhar());</span>
+<span class="fc" id="L68">        revogar.addActionListener(e -&gt; revogar());</span>
+<span class="pc" id="L69">        fechar.addActionListener(e -&gt; dispose());</span>
+
+<span class="fc" id="L71">        carregarVisualizadores();</span>
+<span class="fc" id="L72">        carregar();</span>
+<span class="fc" id="L73">        setSize(560, 420);</span>
+<span class="fc" id="L74">        setLocationRelativeTo(pai);</span>
+<span class="fc" id="L75">    }</span>
+
+    private void carregarVisualizadores() {
+<span class="fc" id="L78">        Resposta&lt;List&lt;Usuario&gt;&gt; r = ctx.compartilhamentos().listarVisualizadores();</span>
+<span class="fc" id="L79">        visualizadores.removeAllItems();</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L81">            r.getDados().forEach(visualizadores::addItem);</span>
+        } else {
+<span class="nc" id="L83">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L85">    }</span>
+
+    private void carregar() {
+<span class="fc" id="L88">        Resposta&lt;List&lt;Compartilhamento&gt;&gt; r = ctx.compartilhamentos().listarAutorizados(evento.getId());</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L90">            modelo.dados = r.getDados();</span>
+<span class="fc" id="L91">            modelo.fireTableDataChanged();</span>
+        } else {
+<span class="nc" id="L93">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L95">    }</span>
+
+    private void compartilhar() {
+<span class="fc" id="L98">        Usuario u = (Usuario) visualizadores.getSelectedItem();</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (u == null) {</span>
+<span class="nc" id="L100">            ctx.mensagens().erro(this, &quot;Não há visualizadores ativos cadastrados.&quot;);</span>
+<span class="nc" id="L101">            return;</span>
+        }
+<span class="fc" id="L103">        Resposta&lt;Compartilhamento&gt; r = ctx.compartilhamentos().compartilhar(evento.getId(), u.getId());</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L105">            carregar();</span>
+        } else {
+<span class="nc" id="L107">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L109">    }</span>
+
+    private void revogar() {
+<span class="fc" id="L112">        int linha = tabela.getSelectedRow();</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (linha &lt; 0) {</span>
+<span class="nc" id="L114">            ctx.mensagens().erro(this, &quot;Selecione uma pessoa autorizada.&quot;);</span>
+<span class="nc" id="L115">            return;</span>
+        }
+<span class="fc" id="L117">        Compartilhamento c = modelo.dados.get(tabela.convertRowIndexToModel(linha));</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (!ctx.mensagens().confirmar(this, &quot;Revogar o acesso de &quot; + c.getVisualizadorNome() + &quot;?&quot;)) {</span>
+<span class="nc" id="L119">            return;</span>
+        }
+<span class="fc" id="L121">        Resposta&lt;Void&gt; r = ctx.compartilhamentos().revogar(evento.getId(), c.getVisualizadorId());</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L123">            carregar();</span>
+        } else {
+<span class="nc" id="L125">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L127">    }</span>
+
+<span class="fc" id="L129">    private static class ModeloAutorizados extends AbstractTableModel {</span>
+<span class="fc" id="L130">        private static final String[] COLUNAS = {&quot;Nome&quot;, &quot;Login&quot;, &quot;Compartilhado em&quot;};</span>
+<span class="fc" id="L131">        private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy HH:mm&quot;);</span>
+<span class="fc" id="L132">        private List&lt;Compartilhamento&gt; dados = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L134">        @Override public int getRowCount() { return dados.size(); }</span>
+<span class="fc" id="L135">        @Override public int getColumnCount() { return COLUNAS.length; }</span>
+<span class="fc" id="L136">        @Override public String getColumnName(int c) { return COLUNAS[c]; }</span>
+
+        @Override
+        public Object getValueAt(int l, int c) {
+<span class="nc" id="L140">            Compartilhamento x = dados.get(l);</span>
+<span class="nc bnc" id="L141" title="All 3 branches missed.">            return switch (c) {</span>
+<span class="nc" id="L142">                case 0 -&gt; x.getVisualizadorNome();</span>
+<span class="nc" id="L143">                case 1 -&gt; x.getVisualizadorLogin();</span>
+<span class="nc" id="L144">                default -&gt; x.getDataCompartilhamento().format(FMT);</span>
+            };
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

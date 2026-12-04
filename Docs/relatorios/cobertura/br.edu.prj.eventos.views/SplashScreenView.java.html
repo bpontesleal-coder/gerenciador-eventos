@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SplashScreenView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">SplashScreenView.java</span></div><h1>SplashScreenView.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.JWindow;
+
+/** Tela de abertura exibida enquanto o banco de dados é preparado. */
+public class SplashScreenView extends JWindow {
+
+<span class="nc" id="L15">    private final JProgressBar barra = new JProgressBar(0, 100);</span>
+<span class="nc" id="L16">    private final JLabel status = new JLabel(&quot;Iniciando...&quot;);</span>
+
+<span class="nc" id="L18">    public SplashScreenView() {</span>
+<span class="nc" id="L19">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L20">        raiz.setBorder(BorderFactory.createLineBorder(Tema.ROXO_ESCURO, 1));</span>
+<span class="nc" id="L21">        raiz.add(new JLabel(new ImageIcon(SplashScreenView.class.getResource(&quot;/splash.png&quot;))), BorderLayout.CENTER);</span>
+
+<span class="nc" id="L23">        JPanel rodape = new JPanel(new BorderLayout(0, 6));</span>
+<span class="nc" id="L24">        rodape.setBackground(Tema.ROXO_ESCURO);</span>
+<span class="nc" id="L25">        rodape.setBorder(BorderFactory.createEmptyBorder(8, 14, 12, 14));</span>
+<span class="nc" id="L26">        status.setForeground(Color.WHITE);</span>
+<span class="nc" id="L27">        barra.setForeground(Tema.LARANJA);</span>
+<span class="nc" id="L28">        rodape.add(status, BorderLayout.NORTH);</span>
+<span class="nc" id="L29">        rodape.add(barra, BorderLayout.SOUTH);</span>
+<span class="nc" id="L30">        raiz.add(rodape, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L32">        setContentPane(raiz);</span>
+<span class="nc" id="L33">        setIconImages(Tema.iconesJanela());</span>
+<span class="nc" id="L34">        pack();</span>
+<span class="nc" id="L35">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L36">    }</span>
+
+    public void progresso(int valor, String texto) {
+<span class="nc" id="L39">        barra.setValue(valor);</span>
+<span class="nc" id="L40">        status.setText(texto);</span>
+<span class="nc" id="L41">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

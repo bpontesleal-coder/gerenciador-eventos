@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompartilhamentoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.controllers</a> &gt; <span class="el_source">CompartilhamentoController.java</span></div><h1>CompartilhamentoController.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.controllers;
+
+import br.edu.prj.eventos.entities.Compartilhamento;
+import br.edu.prj.eventos.entities.Usuario;
+import br.edu.prj.eventos.infra.Sessao;
+import br.edu.prj.eventos.services.CompartilhamentoService;
+import java.util.List;
+
+/** Tela &quot;Compartilhamento&quot;. */
+public class CompartilhamentoController extends BaseController {
+
+    private final CompartilhamentoService service;
+
+    public CompartilhamentoController(Sessao sessao, CompartilhamentoService service) {
+<span class="fc" id="L15">        super(sessao);</span>
+<span class="fc" id="L16">        this.service = service;</span>
+<span class="fc" id="L17">    }</span>
+
+    public Resposta&lt;List&lt;Compartilhamento&gt;&gt; listarAutorizados(long eventoId) {
+<span class="fc" id="L20">        return executar(() -&gt; service.listarAutorizados(usuarioLogado(), eventoId), null);</span>
+    }
+
+    public Resposta&lt;List&lt;Usuario&gt;&gt; listarVisualizadores() {
+<span class="fc" id="L24">        return executar(() -&gt; service.listarVisualizadoresDisponiveis(usuarioLogado()), null);</span>
+    }
+
+    public Resposta&lt;Compartilhamento&gt; compartilhar(long eventoId, long visualizadorId) {
+<span class="fc" id="L28">        return executar(() -&gt; service.compartilhar(usuarioLogado(), eventoId, visualizadorId),</span>
+                &quot;Evento compartilhado.&quot;);
+    }
+
+    public Resposta&lt;Void&gt; revogar(long eventoId, long visualizadorId) {
+<span class="fc" id="L33">        return executar(() -&gt; service.revogar(usuarioLogado(), eventoId, visualizadorId),</span>
+                &quot;Compartilhamento revogado.&quot;);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

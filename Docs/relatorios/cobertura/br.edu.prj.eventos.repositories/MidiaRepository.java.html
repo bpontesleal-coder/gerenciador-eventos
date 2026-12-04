@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MidiaRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repositories</a> &gt; <span class="el_source">MidiaRepository.java</span></div><h1>MidiaRepository.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repositories;
+
+import br.edu.prj.eventos.entities.Midia;
+import br.edu.prj.eventos.entities.TipoMidia;
+import br.edu.prj.eventos.infra.DataAccessException;
+import br.edu.prj.eventos.infra.Database;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Acesso à tabela &quot;midias&quot;. O conteúdo do arquivo fica na coluna BLOB &quot;conteudo&quot;. */
+public class MidiaRepository {
+
+    private static final String INSERIR = &quot;&quot;&quot;
+            INSERT INTO midias (evento_id, tipo, nome_arquivo, mime_type, tamanho, data_inclusao, conteudo)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            &quot;&quot;&quot;;
+    /** Lista só os metadados (sem a coluna BLOB). Tipo nulo = todos os tipos. */
+    private static final String LISTAR_POR_EVENTO = &quot;&quot;&quot;
+            SELECT id, evento_id, tipo, nome_arquivo, mime_type, tamanho, data_inclusao
+              FROM midias
+             WHERE evento_id = ? AND (? IS NULL OR tipo = ?)
+             ORDER BY id
+            &quot;&quot;&quot;;
+    private static final String POR_ID_COM_CONTEUDO = &quot;SELECT * FROM midias WHERE id = ?&quot;;
+    private static final String EXCLUIR = &quot;DELETE FROM midias WHERE id = ?&quot;;
+
+    private final Database db;
+
+<span class="fc" id="L36">    public MidiaRepository(Database db) {</span>
+<span class="fc" id="L37">        this.db = db;</span>
+<span class="fc" id="L38">    }</span>
+
+    public Midia inserir(Midia m) {
+<span class="fc" id="L41">        try (Connection c = db.getConnection();</span>
+<span class="fc" id="L42">             PreparedStatement ps = c.prepareStatement(INSERIR, Statement.RETURN_GENERATED_KEYS)) {</span>
+<span class="fc" id="L43">            ps.setLong(1, m.getEventoId());</span>
+<span class="fc" id="L44">            ps.setString(2, m.getTipo().name());</span>
+<span class="fc" id="L45">            ps.setString(3, m.getNomeArquivo());</span>
+<span class="fc" id="L46">            ps.setString(4, m.getMimeType());</span>
+<span class="fc" id="L47">            ps.setLong(5, m.getTamanho());</span>
+<span class="fc" id="L48">            ps.setString(6, m.getDataInclusao().toString());</span>
+<span class="fc" id="L49">            ps.setBytes(7, m.getConteudo());</span>
+<span class="fc" id="L50">            ps.executeUpdate();</span>
+<span class="fc" id="L51">            try (ResultSet rs = ps.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">                if (rs.next()) {</span>
+<span class="fc" id="L53">                    m.setId(rs.getLong(1));</span>
+                }
+            }
+<span class="fc" id="L56">            return m;</span>
+<span class="nc" id="L57">        } catch (SQLException e) {</span>
+<span class="nc" id="L58">            throw new DataAccessException(&quot;Erro ao gravar mídia&quot;, e);</span>
+        }
+    }
+
+    /** Lista apenas os metadados (sem os bytes), para não pesar a tela. */
+    public List&lt;Midia&gt; listarPorEvento(long eventoId, TipoMidia tipo) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        String nomeTipo = tipo == null ? null : tipo.name();</span>
+<span class="fc" id="L65">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(LISTAR_POR_EVENTO)) {</span>
+<span class="fc" id="L66">            ps.setLong(1, eventoId);</span>
+<span class="fc" id="L67">            ps.setString(2, nomeTipo);</span>
+<span class="fc" id="L68">            ps.setString(3, nomeTipo);</span>
+<span class="fc" id="L69">            List&lt;Midia&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L70">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">                while (rs.next()) {</span>
+<span class="fc" id="L72">                    lista.add(mapear(rs, false));</span>
+                }
+            }
+<span class="fc" id="L75">            return lista;</span>
+<span class="nc" id="L76">        } catch (SQLException e) {</span>
+<span class="nc" id="L77">            throw new DataAccessException(&quot;Erro ao listar mídias&quot;, e);</span>
+        }
+    }
+
+    /** Busca a mídia completa, incluindo os bytes do arquivo. */
+    public Optional&lt;Midia&gt; buscarComConteudo(long id) {
+<span class="fc" id="L83">        try (Connection c = db.getConnection();</span>
+<span class="fc" id="L84">             PreparedStatement ps = c.prepareStatement(POR_ID_COM_CONTEUDO)) {</span>
+<span class="fc" id="L85">            ps.setLong(1, id);</span>
+<span class="fc" id="L86">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                return rs.next() ? Optional.of(mapear(rs, true)) : Optional.empty();</span>
+            }
+<span class="nc" id="L89">        } catch (SQLException e) {</span>
+<span class="nc" id="L90">            throw new DataAccessException(&quot;Erro ao buscar mídia&quot;, e);</span>
+        }
+    }
+
+    public void excluir(long id) {
+<span class="nc" id="L95">        try (Connection c = db.getConnection();</span>
+<span class="nc" id="L96">             PreparedStatement ps = c.prepareStatement(EXCLUIR)) {</span>
+<span class="nc" id="L97">            ps.setLong(1, id);</span>
+<span class="nc" id="L98">            ps.executeUpdate();</span>
+<span class="nc" id="L99">        } catch (SQLException e) {</span>
+<span class="nc" id="L100">            throw new DataAccessException(&quot;Erro ao excluir mídia&quot;, e);</span>
+<span class="nc" id="L101">        }</span>
+<span class="nc" id="L102">    }</span>
+
+    private Midia mapear(ResultSet rs, boolean comConteudo) throws SQLException {
+<span class="fc" id="L105">        Midia m = new Midia();</span>
+<span class="fc" id="L106">        m.setId(rs.getLong(&quot;id&quot;));</span>
+<span class="fc" id="L107">        m.setEventoId(rs.getLong(&quot;evento_id&quot;));</span>
+<span class="fc" id="L108">        m.setTipo(TipoMidia.valueOf(rs.getString(&quot;tipo&quot;)));</span>
+<span class="fc" id="L109">        m.setNomeArquivo(rs.getString(&quot;nome_arquivo&quot;));</span>
+<span class="fc" id="L110">        m.setMimeType(rs.getString(&quot;mime_type&quot;));</span>
+<span class="fc" id="L111">        m.setTamanho(rs.getLong(&quot;tamanho&quot;));</span>
+<span class="fc" id="L112">        m.setDataInclusao(LocalDateTime.parse(rs.getString(&quot;data_inclusao&quot;)));</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (comConteudo) {</span>
+<span class="fc" id="L114">            m.setConteudo(rs.getBytes(&quot;conteudo&quot;));</span>
+        }
+<span class="fc" id="L116">        return m;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VideoDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">VideoDialog.java</span></div><h1>VideoDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javafx.application.Platform;
+import javafx.embed.swing.JFXPanel;
+import javafx.scene.Scene;
+import javafx.scene.layout.StackPane;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
+import javafx.util.Duration;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.SwingUtilities;
+
+/**
+ * Player de vídeo embutido na aplicação, feito com JavaFX Media dentro de um JFXPanel.
+ * Toda chamada ao player acontece na thread do JavaFX (Platform.runLater) e toda
+ * atualização de tela Swing acontece na thread do Swing (SwingUtilities.invokeLater).
+ * Ao fechar a janela o player é liberado e o arquivo temporário é apagado.
+ */
+public class VideoDialog extends JDialog {
+
+    private static final int LARGURA = 800;
+    private static final int ALTURA = 450;
+
+    private final Path arquivo;
+<span class="fc" id="L41">    private final JFXPanel tela = new JFXPanel();</span>
+<span class="fc" id="L42">    private final JSlider progresso = Tema.comNome(new JSlider(0, 1000, 0), &quot;progressoVideo&quot;);</span>
+<span class="fc" id="L43">    private final JLabel tempo = new JLabel(&quot;00:00 / 00:00&quot;);</span>
+<span class="fc" id="L44">    private final JLabel status = Tema.comNome(new JLabel(&quot;Carregando...&quot;), &quot;statusVideo&quot;);</span>
+    private MediaPlayer player;
+    private boolean arrastando;
+
+    public VideoDialog(Window pai, String titulo, Path arquivo) {
+<span class="fc" id="L49">        super(pai, &quot;Vídeo: &quot; + titulo, ModalityType.APPLICATION_MODAL);</span>
+<span class="fc" id="L50">        this.arquivo = arquivo;</span>
+<span class="fc" id="L51">        setIconImages(Tema.iconesJanela());</span>
+<span class="fc" id="L52">        Platform.setImplicitExit(false);</span>
+
+<span class="fc" id="L54">        tela.setPreferredSize(new Dimension(LARGURA, ALTURA));</span>
+<span class="fc" id="L55">        tela.setBackground(Color.BLACK);</span>
+
+<span class="fc" id="L57">        JButton play = Tema.comNome(Tema.botaoPrimario(&quot;Reproduzir&quot;, Icones.PLAY), &quot;botaoPlay&quot;);</span>
+<span class="fc" id="L58">        JButton pausa = Tema.comNome(Tema.botao(&quot;Pausar&quot;, Icones.PAUSA), &quot;botaoPausa&quot;);</span>
+<span class="fc" id="L59">        JButton parar = Tema.comNome(Tema.botao(&quot;Parar&quot;, Icones.PARAR), &quot;botaoParar&quot;);</span>
+<span class="pc" id="L60">        play.addActionListener(e -&gt; noPlayer(MediaPlayer::play));</span>
+<span class="pc" id="L61">        pausa.addActionListener(e -&gt; noPlayer(MediaPlayer::pause));</span>
+<span class="pc" id="L62">        parar.addActionListener(e -&gt; noPlayer(MediaPlayer::stop));</span>
+
+<span class="fc" id="L64">        progresso.addChangeListener(e -&gt; {</span>
+<span class="nc" id="L65">            arrastando = progresso.getValueIsAdjusting();</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            if (arrastando) {</span>
+<span class="nc" id="L67">                double fracao = progresso.getValue() / 1000.0;</span>
+<span class="nc" id="L68">                noPlayer(p -&gt; p.seek(p.getTotalDuration().multiply(fracao)));</span>
+            }
+<span class="nc" id="L70">        });</span>
+
+<span class="fc" id="L72">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));</span>
+<span class="fc" id="L73">        botoes.add(play);</span>
+<span class="fc" id="L74">        botoes.add(pausa);</span>
+<span class="fc" id="L75">        botoes.add(parar);</span>
+<span class="fc" id="L76">        botoes.add(tempo);</span>
+<span class="fc" id="L77">        JPanel controles = new JPanel(new BorderLayout(0, 6));</span>
+<span class="fc" id="L78">        controles.setBorder(BorderFactory.createEmptyBorder(8, 10, 10, 10));</span>
+<span class="fc" id="L79">        controles.add(progresso, BorderLayout.NORTH);</span>
+<span class="fc" id="L80">        controles.add(botoes, BorderLayout.CENTER);</span>
+<span class="fc" id="L81">        controles.add(status, BorderLayout.SOUTH);</span>
+
+<span class="fc" id="L83">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L84">        raiz.add(tela, BorderLayout.CENTER);</span>
+<span class="fc" id="L85">        raiz.add(controles, BorderLayout.SOUTH);</span>
+<span class="fc" id="L86">        setContentPane(raiz);</span>
+
+<span class="fc" id="L88">        addWindowListener(new WindowAdapter() {</span>
+            @Override
+            public void windowClosed(WindowEvent e) {
+<span class="fc" id="L91">                liberar();</span>
+<span class="fc" id="L92">            }</span>
+        });
+<span class="fc" id="L94">        Platform.runLater(this::criarPlayer);</span>
+<span class="fc" id="L95">        pack();</span>
+<span class="fc" id="L96">        setLocationRelativeTo(pai);</span>
+<span class="fc" id="L97">    }</span>
+
+    /** Executado na thread do JavaFX. */
+    private void criarPlayer() {
+<span class="fc" id="L101">        Media media = new Media(arquivo.toUri().toString());</span>
+<span class="fc" id="L102">        player = new MediaPlayer(media);</span>
+<span class="fc" id="L103">        MediaView view = new MediaView(player);</span>
+<span class="fc" id="L104">        view.setFitWidth(LARGURA);</span>
+<span class="fc" id="L105">        view.setFitHeight(ALTURA);</span>
+<span class="fc" id="L106">        view.setPreserveRatio(true);</span>
+<span class="fc" id="L107">        StackPane centro = new StackPane(view);</span>
+<span class="fc" id="L108">        centro.setStyle(&quot;-fx-background-color: black;&quot;);</span>
+<span class="fc" id="L109">        tela.setScene(new Scene(centro, LARGURA, ALTURA));</span>
+
+<span class="fc" id="L111">        player.setOnReady(() -&gt; {</span>
+<span class="nc" id="L112">            atualizarStatus(&quot;Pronto para reproduzir.&quot;);</span>
+<span class="nc" id="L113">            atualizarTempo(Duration.ZERO, media.getDuration());</span>
+<span class="nc" id="L114">        });</span>
+<span class="pc" id="L115">        player.setOnPlaying(() -&gt; atualizarStatus(&quot;Reproduzindo.&quot;));</span>
+<span class="pc" id="L116">        player.setOnPaused(() -&gt; atualizarStatus(&quot;Pausado.&quot;));</span>
+<span class="pc" id="L117">        player.setOnStopped(() -&gt; atualizarStatus(&quot;Parado.&quot;));</span>
+<span class="fc" id="L118">        player.setOnEndOfMedia(() -&gt; {</span>
+<span class="nc" id="L119">            player.stop();</span>
+<span class="nc" id="L120">            atualizarStatus(&quot;Fim do vídeo.&quot;);</span>
+<span class="nc" id="L121">        });</span>
+<span class="pc" id="L122">        player.setOnError(() -&gt; atualizarStatus(&quot;Não foi possível reproduzir este vídeo (codificação não suportada).&quot;));</span>
+<span class="pc" id="L123">        player.currentTimeProperty().addListener((obs, antes, agora) -&gt; atualizarTempo(agora, player.getTotalDuration()));</span>
+<span class="fc" id="L124">    }</span>
+
+    private void noPlayer(java.util.function.Consumer&lt;MediaPlayer&gt; acao) {
+<span class="nc" id="L127">        Platform.runLater(() -&gt; {</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">            if (player != null) {</span>
+<span class="nc" id="L129">                acao.accept(player);</span>
+            }
+<span class="nc" id="L131">        });</span>
+<span class="nc" id="L132">    }</span>
+
+    private void atualizarStatus(String texto) {
+<span class="nc" id="L135">        SwingUtilities.invokeLater(() -&gt; status.setText(texto));</span>
+<span class="nc" id="L136">    }</span>
+
+    private void atualizarTempo(Duration atual, Duration total) {
+<span class="nc" id="L139">        SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L140">            tempo.setText(Formatos.duracao(atual.toSeconds()) + &quot; / &quot; + Formatos.duracao(total.toSeconds()));</span>
+<span class="nc bnc" id="L141" title="All 4 branches missed.">            if (!arrastando &amp;&amp; total.toMillis() &gt; 0) {</span>
+<span class="nc" id="L142">                progresso.setValue((int) (1000 * atual.toMillis() / total.toMillis()));</span>
+            }
+<span class="nc" id="L144">        });</span>
+<span class="nc" id="L145">    }</span>
+
+    /** Libera o player e apaga o arquivo temporário (e a pasta exclusiva dele). */
+    private void liberar() {
+<span class="fc" id="L149">        Platform.runLater(() -&gt; {</span>
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">            if (player != null) {</span>
+<span class="fc" id="L151">                player.dispose();</span>
+<span class="fc" id="L152">                player = null;</span>
+            }
+            try {
+<span class="fc" id="L155">                Files.deleteIfExists(arquivo);</span>
+<span class="fc" id="L156">                Files.deleteIfExists(arquivo.getParent());</span>
+<span class="nc" id="L157">            } catch (IOException e) {</span>
+                // se o sistema ainda estiver usando o arquivo, ele é apagado ao fechar a aplicação
+<span class="fc" id="L159">            }</span>
+<span class="fc" id="L160">        });</span>
+<span class="fc" id="L161">    }</span>
+
+    public String getStatus() {
+<span class="nc" id="L164">        return status.getText();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

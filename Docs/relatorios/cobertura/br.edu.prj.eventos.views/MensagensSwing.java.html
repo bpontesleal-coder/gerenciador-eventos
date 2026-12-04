@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MensagensSwing.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">MensagensSwing.java</span></div><h1>MensagensSwing.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import java.awt.Component;
+import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
+
+/** Implementação de {@link Mensagens} com as caixas de diálogo padrão do Swing. */
+<span class="nc" id="L8">public class MensagensSwing implements Mensagens {</span>
+
+    private static final String TITULO = &quot;Gerenciador de Eventos&quot;;
+
+    @Override
+    public void info(Component pai, String mensagem) {
+<span class="nc" id="L14">        JOptionPane.showMessageDialog(pai, mensagem, TITULO, JOptionPane.INFORMATION_MESSAGE,</span>
+<span class="nc" id="L15">                Icones.SUCESSO.tamanho(32));</span>
+<span class="nc" id="L16">    }</span>
+
+    @Override
+    public void erro(Component pai, String mensagem) {
+<span class="nc" id="L20">        JOptionPane.showMessageDialog(pai, mensagem, &quot;Atenção&quot;, JOptionPane.WARNING_MESSAGE,</span>
+<span class="nc" id="L21">                Icones.ALERTA.tamanho(32));</span>
+<span class="nc" id="L22">    }</span>
+
+    @Override
+    public boolean confirmar(Component pai, String mensagem) {
+<span class="nc" id="L26">        Object[] opcoes = {&quot;Sim&quot;, &quot;Não&quot;};</span>
+<span class="nc" id="L27">        int escolha = JOptionPane.showOptionDialog(pai, mensagem, &quot;Confirmar operação&quot;, JOptionPane.YES_NO_OPTION,</span>
+<span class="nc" id="L28">                JOptionPane.QUESTION_MESSAGE, Icones.PERGUNTA.tamanho(32), opcoes, opcoes[1]);</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        return escolha == JOptionPane.YES_OPTION;</span>
+    }
+
+    @Override
+    public char[] pedirSenha(Component pai, String mensagem) {
+<span class="nc" id="L34">        JPasswordField campo = new JPasswordField(18);</span>
+<span class="nc" id="L35">        int escolha = JOptionPane.showConfirmDialog(pai, new Object[]{mensagem, campo}, &quot;Senha&quot;,</span>
+<span class="nc" id="L36">                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE, Icones.SENHA.tamanho(32));</span>
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        return escolha == JOptionPane.OK_OPTION ? campo.getPassword() : null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

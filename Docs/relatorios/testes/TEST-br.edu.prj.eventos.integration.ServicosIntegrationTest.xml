@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.65" tests="7" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="usuarioTrocaAPropriaSenha" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.236"/>
+  <testcase name="crudCompletoDeUsuarioPeloAdministrador" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.081"/>
+  <testcase name="compartilharRevogarEImpedirDuplicidade" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.042"/>
+  <testcase name="midiaContinuaDisponivelAposApagarOriginalEReabrirOBanco" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.038"/>
+  <testcase name="dadosDeDemonstracaoCriados" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.036"/>
+  <testcase name="autenticacaoComSenhasComHash" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.164"/>
+  <testcase name="naoCompartilhaComAutorNemComContaDesativada" classname="br.edu.prj.eventos.integration.ServicosIntegrationTest" time="0.045"/>
+</testsuite>

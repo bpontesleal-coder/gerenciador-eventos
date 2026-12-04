@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.113" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="conteudoDaMidiaFicaGravadoComoBlobNoSqlite" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.027"/>
+  <testcase name="filtrosDeUsuarios" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.013"/>
+  <testcase name="loginUnicoGarantidoTambemPeloBanco" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.021"/>
+  <testcase name="crudDeEventoEFiltros" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.018"/>
+  <testcase name="compartilhamentoUnicoECascataAoExcluirEvento" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.018"/>
+  <testcase name="textoComAspasNaoQuebraConsultas" classname="br.edu.prj.eventos.integration.RepositoriosIntegrationTest" time="0.014"/>
+</testsuite>

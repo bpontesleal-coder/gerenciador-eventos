@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MidiaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.controllers</a> &gt; <span class="el_source">MidiaController.java</span></div><h1>MidiaController.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.controllers;
+
+import br.edu.prj.eventos.entities.Midia;
+import br.edu.prj.eventos.entities.TipoMidia;
+import br.edu.prj.eventos.infra.Sessao;
+import br.edu.prj.eventos.services.MidiaService;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Tela &quot;Mídias do evento&quot; e visualizacao de imagens/vídeos. */
+public class MidiaController extends BaseController {
+
+    private final MidiaService service;
+
+    public MidiaController(Sessao sessao, MidiaService service) {
+<span class="fc" id="L17">        super(sessao);</span>
+<span class="fc" id="L18">        this.service = service;</span>
+<span class="fc" id="L19">    }</span>
+
+    /** Adiciona varios arquivos; devolve as mensagens de erro dos que falharam. */
+    public Resposta&lt;List&lt;String&gt;&gt; adicionar(long eventoId, File[] arquivos) {
+<span class="fc" id="L23">        List&lt;String&gt; erros = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L24">        int ok = 0;</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        for (File f : arquivos) {</span>
+<span class="fc" id="L26">            Resposta&lt;Midia&gt; r = executar(() -&gt; service.adicionarArquivo(usuarioLogado(), eventoId, f.toPath()), null);</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">            if (r.isSucesso()) {</span>
+<span class="fc" id="L28">                ok++;</span>
+            } else {
+<span class="nc" id="L30">                erros.add(f.getName() + &quot;: &quot; + r.getMensagem());</span>
+            }
+        }
+<span class="fc" id="L33">        return Resposta.ok(erros, ok + &quot; arquivo(s) adicionado(s).&quot;);</span>
+    }
+
+    public Resposta&lt;List&lt;Midia&gt;&gt; listar(long eventoId, TipoMidia tipo) {
+<span class="fc" id="L37">        return executar(() -&gt; service.listar(usuarioLogado(), eventoId, tipo), null);</span>
+    }
+
+    public Resposta&lt;Midia&gt; abrir(long midiaId) {
+<span class="fc" id="L41">        return executar(() -&gt; service.obterConteudo(usuarioLogado(), midiaId), null);</span>
+    }
+
+    /** Extensões aceitas (para o filtro do seletor de arquivos). */
+    public static String[] extensoesAceitas() {
+<span class="nc" id="L46">        return java.util.stream.Stream.concat(MidiaService.IMAGENS.keySet().stream(),</span>
+<span class="nc" id="L47">                MidiaService.VIDEOS.keySet().stream()).sorted().toArray(String[]::new);</span>
+    }
+
+    public static String extensao(String nomeArquivo) {
+<span class="nc" id="L51">        return MidiaService.extensao(nomeArquivo);</span>
+    }
+
+    public Resposta&lt;Void&gt; remover(long midiaId) {
+<span class="nc" id="L55">        return executar(() -&gt; service.remover(usuarioLogado(), midiaId), &quot;Mídia removida.&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

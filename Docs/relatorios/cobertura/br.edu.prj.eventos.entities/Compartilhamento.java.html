@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Compartilhamento.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.entities</a> &gt; <span class="el_source">Compartilhamento.java</span></div><h1>Compartilhamento.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.entities;
+
+import java.time.LocalDateTime;
+
+/**
+ * Autorização de um visualizador para consultar um evento (relacao N:N entre
+ * eventos e usuários visualizadores).
+ */
+<span class="fc" id="L9">public class Compartilhamento {</span>
+
+    private Long id;
+    private Long eventoId;
+    private Long visualizadorId;
+    private String visualizadorNome;
+    private String visualizadorLogin;
+    private LocalDateTime dataCompartilhamento;
+
+<span class="nc" id="L18">    public Long getId() { return id; }</span>
+<span class="fc" id="L19">    public void setId(Long id) { this.id = id; }</span>
+
+<span class="fc" id="L21">    public Long getEventoId() { return eventoId; }</span>
+<span class="fc" id="L22">    public void setEventoId(Long eventoId) { this.eventoId = eventoId; }</span>
+
+<span class="fc" id="L24">    public Long getVisualizadorId() { return visualizadorId; }</span>
+<span class="fc" id="L25">    public void setVisualizadorId(Long visualizadorId) { this.visualizadorId = visualizadorId; }</span>
+
+<span class="fc" id="L27">    public String getVisualizadorNome() { return visualizadorNome; }</span>
+<span class="fc" id="L28">    public void setVisualizadorNome(String visualizadorNome) { this.visualizadorNome = visualizadorNome; }</span>
+
+<span class="fc" id="L30">    public String getVisualizadorLogin() { return visualizadorLogin; }</span>
+<span class="fc" id="L31">    public void setVisualizadorLogin(String visualizadorLogin) { this.visualizadorLogin = visualizadorLogin; }</span>
+
+<span class="fc" id="L33">    public LocalDateTime getDataCompartilhamento() { return dataCompartilhamento; }</span>
+<span class="fc" id="L34">    public void setDataCompartilhamento(LocalDateTime dataCompartilhamento) { this.dataCompartilhamento = dataCompartilhamento; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DetalhesEventoDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">DetalhesEventoDialog.java</span></div><h1>DetalhesEventoDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Evento;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import javax.swing.BorderFactory;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+
+/** Tela &quot;Detalhes do evento&quot;: dados completos, imagens e reprodução de vídeos. */
+public class DetalhesEventoDialog extends JDialog {
+
+    private final GaleriaMidiasPanel galeria;
+
+    private DetalhesEventoDialog(Window pai, ContextoTela ctx, Evento ev) {
+<span class="nc" id="L24">        super(pai, &quot;Detalhes do evento&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="nc" id="L25">        JPanel dados = new JPanel(new GridBagLayout());</span>
+<span class="nc" id="L26">        dados.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));</span>
+<span class="nc" id="L27">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="nc" id="L28">        c.insets = new Insets(3, 4, 3, 4);</span>
+<span class="nc" id="L29">        c.anchor = GridBagConstraints.NORTHWEST;</span>
+<span class="nc" id="L30">        int y = 0;</span>
+<span class="nc" id="L31">        y = linha(dados, c, y, &quot;Data:&quot;, new JLabel(Formatos.data(ev.getData())));</span>
+<span class="nc" id="L32">        y = linha(dados, c, y, &quot;Local:&quot;, new JLabel(ev.getLocal()));</span>
+<span class="nc" id="L33">        y = linha(dados, c, y, &quot;Autor:&quot;, new JLabel(ev.getAutorNome()));</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        JTextArea desc = new JTextArea(ev.getDescricao() == null ? &quot;(sem descrição)&quot; : ev.getDescricao(), 3, 50);</span>
+<span class="nc" id="L35">        desc.setEditable(false);</span>
+<span class="nc" id="L36">        desc.setLineWrap(true);</span>
+<span class="nc" id="L37">        desc.setWrapStyleWord(true);</span>
+<span class="nc" id="L38">        linha(dados, c, y, &quot;Descrição:&quot;, new JScrollPane(desc));</span>
+
+<span class="nc" id="L40">        galeria = new GaleriaMidiasPanel(ctx, ev.getId(), false);</span>
+<span class="nc" id="L41">        galeria.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));</span>
+
+<span class="nc" id="L43">        JPanel corpo = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L44">        corpo.add(dados, BorderLayout.NORTH);</span>
+<span class="nc" id="L45">        corpo.add(galeria, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L47">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="nc" id="L48">        raiz.add(Tema.cabecalho(ev.getNome(), null, Icones.EVENTO), BorderLayout.NORTH);</span>
+<span class="nc" id="L49">        raiz.add(corpo, BorderLayout.CENTER);</span>
+<span class="nc" id="L50">        setContentPane(raiz);</span>
+<span class="nc" id="L51">        pack();</span>
+<span class="nc" id="L52">        setLocationRelativeTo(pai);</span>
+<span class="nc" id="L53">    }</span>
+
+    private static int linha(JPanel p, GridBagConstraints c, int y, String rotulo, Component valor) {
+<span class="nc" id="L56">        c.gridx = 0;</span>
+<span class="nc" id="L57">        c.gridy = y;</span>
+<span class="nc" id="L58">        JLabel l = new JLabel(rotulo);</span>
+<span class="nc" id="L59">        l.setFont(l.getFont().deriveFont(java.awt.Font.BOLD));</span>
+<span class="nc" id="L60">        l.setForeground(Tema.ROXO);</span>
+<span class="nc" id="L61">        p.add(l, c);</span>
+<span class="nc" id="L62">        c.gridx = 1;</span>
+<span class="nc" id="L63">        p.add(valor, c);</span>
+<span class="nc" id="L64">        return y + 1;</span>
+    }
+
+    /** Busca o evento pelo controller (que confere a permissão) e abre a tela. */
+    public static DetalhesEventoDialog abrir(Window pai, ContextoTela ctx, long eventoId) {
+<span class="nc" id="L69">        Resposta&lt;Evento&gt; r = ctx.eventos().detalhar(eventoId);</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (!r.isSucesso()) {</span>
+<span class="nc" id="L71">            ctx.mensagens().erro(pai, r.getMensagem());</span>
+<span class="nc" id="L72">            return null;</span>
+        }
+<span class="nc" id="L74">        DetalhesEventoDialog d = new DetalhesEventoDialog(pai, ctx, r.getDados());</span>
+<span class="nc" id="L75">        d.setVisible(true);</span>
+<span class="nc" id="L76">        return d;</span>
+    }
+
+    public GaleriaMidiasPanel getGaleria() {
+<span class="nc" id="L80">        return galeria;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

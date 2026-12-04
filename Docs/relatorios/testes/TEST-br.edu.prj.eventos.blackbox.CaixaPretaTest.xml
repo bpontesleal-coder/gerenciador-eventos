@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="6.581" tests="63" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="cadastroDeLogin(String, String, boolean)[1]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="1.07"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[2]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.1"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[3]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.158"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[4]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.129"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[5]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.087"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[6]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.084"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[7]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.101"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[8]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.086"/>
+  <testcase name="cadastroDeLogin(String, String, boolean)[9]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.078"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[1]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[2]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.092"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[3]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.085"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[4]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.082"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[5]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.085"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[6]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.093"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[7]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[8]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.082"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[9]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.087"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[10]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.085"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[11]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.096"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[12]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.085"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[13]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.092"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[14]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.082"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[15]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.1"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[16]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.081"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[17]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.086"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[18]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.081"/>
+  <testcase name="cadastroDeEvento(String, String, String, String, String, boolean)[19]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.107"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[1]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.099"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[2]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.084"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[3]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.081"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[4]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[5]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[6]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[7]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.097"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[8]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.076"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[9]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[10]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.102"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[11]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.089"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[12]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.083"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[13]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[14]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[15]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.076"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[16]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.081"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[17]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.076"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[18]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.078"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[19]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.078"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[20]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.079"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[21]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.085"/>
+  <testcase name="matrizDePermissoes(String, String, String, boolean)[22]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[1]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[2]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.127"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[3]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.078"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[4]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.082"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[5]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.121"/>
+  <testcase name="politicaDeSenha(String, String, boolean)[6]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.076"/>
+  <testcase name="autenticacao(String, String, String, boolean)[1]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.078"/>
+  <testcase name="autenticacao(String, String, String, boolean)[2]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.081"/>
+  <testcase name="autenticacao(String, String, String, boolean)[3]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.077"/>
+  <testcase name="autenticacao(String, String, String, boolean)[4]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.032"/>
+  <testcase name="autenticacao(String, String, String, boolean)[5]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.073"/>
+  <testcase name="autenticacao(String, String, String, boolean)[6]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.033"/>
+  <testcase name="autenticacao(String, String, String, boolean)[7]" classname="br.edu.prj.eventos.blackbox.CaixaPretaTest" time="0.073"/>
+</testsuite>

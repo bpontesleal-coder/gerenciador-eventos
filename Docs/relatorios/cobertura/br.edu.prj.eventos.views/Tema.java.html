@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Tema.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">Tema.java</span></div><h1>Tema.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.LayoutManager;
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.Icon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+
+/**
+ * Identidade visual da aplicação: paleta roxo/laranja sobre o tema FlatLaf,
+ * botões, cabeçalhos e tabelas padronizados. As propriedades finas do tema ficam em
+ * resources/br/edu/prj/eventos/views/tema/FlatLightLaf.properties.
+ */
+public final class Tema {
+
+<span class="fc" id="L38">    public static final Color ROXO = new Color(0x4B2E83);</span>
+<span class="fc" id="L39">    public static final Color ROXO_ESCURO = new Color(0x2E1A57);</span>
+<span class="fc" id="L40">    public static final Color LARANJA = new Color(0xF28C28);</span>
+<span class="fc" id="L41">    public static final Color VERDE = new Color(0x1E8E5A);</span>
+<span class="fc" id="L42">    public static final Color VERMELHO = new Color(0xC4343C);</span>
+<span class="fc" id="L43">    public static final Color CINZA = new Color(0x6B6880);</span>
+<span class="fc" id="L44">    public static final Color TEXTO_CLARO = new Color(0xE6DDF7);</span>
+
+    private Tema() {
+    }
+
+    /** Aplica o tema. Deve ser chamado antes de criar qualquer janela. */
+    public static void aplicar() {
+<span class="nc" id="L51">        FlatLaf.registerCustomDefaultsSource(&quot;br.edu.prj.eventos.views.tema&quot;);</span>
+<span class="nc" id="L52">        FlatLightLaf.setup();</span>
+<span class="nc" id="L53">    }</span>
+
+    /** Ícones da janela (barra de título e barra de tarefas). */
+    public static List&lt;Image&gt; iconesJanela() {
+<span class="fc" id="L57">        List&lt;Image&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (String arquivo : new String[]{&quot;/icons/app-icon.png&quot;, &quot;/icons/app-icon-64.png&quot;}) {</span>
+<span class="fc" id="L59">            URL recurso = Tema.class.getResource(arquivo);</span>
+            try {
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                if (recurso != null) {</span>
+<span class="fc" id="L62">                    lista.add(ImageIO.read(recurso));</span>
+                }
+<span class="nc" id="L64">            } catch (IOException e) {</span>
+                // sem o ícone a janela continua funcionando normalmente
+<span class="fc" id="L66">            }</span>
+        }
+<span class="fc" id="L68">        return lista;</span>
+    }
+
+    public static JButton botao(String texto, Icones icone) {
+<span class="fc" id="L72">        JButton b = new JButton(texto, icone.icone());</span>
+<span class="fc" id="L73">        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</span>
+<span class="fc" id="L74">        b.setIconTextGap(6);</span>
+<span class="fc" id="L75">        return b;</span>
+    }
+
+    /** Botão de destaque (ação principal da tela), em laranja. */
+    public static JButton botaoPrimario(String texto, Icones icone) {
+<span class="fc" id="L80">        JButton b = new JButton(texto, icone.branco());</span>
+<span class="fc" id="L81">        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</span>
+<span class="fc" id="L82">        b.setIconTextGap(6);</span>
+<span class="fc" id="L83">        b.putClientProperty(FlatClientProperties.STYLE,</span>
+                &quot;background: #F28C28; foreground: #FFFFFF; focusedBackground: #F28C28; hoverBackground: #E07A14;&quot;
+                        + &quot;pressedBackground: #C96A0C; default.background: #F28C28; default.foreground: #FFFFFF;&quot;
+                        + &quot;default.focusedBackground: #F28C28; default.hoverBackground: #E07A14;&quot;
+                        + &quot;default.pressedBackground: #C96A0C; borderWidth: 0; default.borderWidth: 0; font: bold&quot;);
+<span class="fc" id="L88">        return b;</span>
+    }
+
+    /** Botão discreto para barras de cabeçalho. */
+    public static JButton botaoCabecalho(String texto, Icones icone) {
+<span class="fc" id="L93">        JButton b = new JButton(texto, icone.branco());</span>
+<span class="fc" id="L94">        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));</span>
+<span class="fc" id="L95">        b.putClientProperty(FlatClientProperties.STYLE,</span>
+                &quot;background: #5D3F96; foreground: #FFFFFF; focusedBackground: #5D3F96; focusedForeground: #FFFFFF;&quot;
+                        + &quot;hoverBackground: #6E50A8; pressedBackground: #4B2E83; borderWidth: 0; arc: 999&quot;);
+<span class="fc" id="L98">        return b;</span>
+    }
+
+    /** Campo de texto com dica (placeholder) e ícone à esquerda. */
+    public static &lt;T extends JTextField&gt; T campo(T campo, String dica, Icones icone) {
+<span class="fc" id="L103">        campo.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, dica);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (icone != null) {</span>
+<span class="fc" id="L105">            campo.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, icone.tamanho(16));</span>
+        }
+<span class="fc" id="L107">        return campo;</span>
+    }
+
+    /** Faixa com degradê roxo no topo das telas, com título, subtítulo e ícone. */
+    public static JPanel cabecalho(String titulo, String subtitulo, Icones icone) {
+<span class="fc" id="L112">        JPanel p = new PainelDegrade(new BorderLayout(12, 2));</span>
+<span class="fc" id="L113">        p.setBorder(BorderFactory.createCompoundBorder(</span>
+<span class="fc" id="L114">                BorderFactory.createMatteBorder(0, 0, 4, 0, LARANJA),</span>
+<span class="fc" id="L115">                BorderFactory.createEmptyBorder(14, 18, 12, 18)));</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        JLabel t = new JLabel(titulo, icone == null ? null : icone.grande(), SwingConstants.LEFT);</span>
+<span class="fc" id="L117">        t.setIconTextGap(10);</span>
+<span class="fc" id="L118">        t.setFont(t.getFont().deriveFont(Font.BOLD, 20f));</span>
+<span class="fc" id="L119">        t.setForeground(Color.WHITE);</span>
+<span class="fc" id="L120">        p.add(t, BorderLayout.CENTER);</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">        if (subtitulo != null) {</span>
+<span class="fc" id="L122">            JLabel s = new JLabel(subtitulo);</span>
+<span class="fc" id="L123">            s.setForeground(TEXTO_CLARO);</span>
+<span class="fc" id="L124">            s.setBorder(BorderFactory.createEmptyBorder(0, 38, 0, 0));</span>
+<span class="fc" id="L125">            p.add(s, BorderLayout.SOUTH);</span>
+        }
+<span class="fc" id="L127">        return p;</span>
+    }
+
+    /** Título de seção (ex.: &quot;Filtros&quot;). */
+    public static JLabel tituloSecao(String texto, Icones icone) {
+<span class="fc" id="L132">        JLabel l = new JLabel(texto, icone.icone(), SwingConstants.LEFT);</span>
+<span class="fc" id="L133">        l.setFont(l.getFont().deriveFont(Font.BOLD, 13f));</span>
+<span class="fc" id="L134">        l.setForeground(ROXO);</span>
+<span class="fc" id="L135">        return l;</span>
+    }
+
+    /** Cartão branco com borda suave, usado para agrupar campos. */
+    public static JPanel cartao(LayoutManager layout) {
+<span class="fc" id="L140">        JPanel p = new JPanel(layout);</span>
+<span class="fc" id="L141">        p.putClientProperty(FlatClientProperties.STYLE, &quot;background: #FFFFFF; border: 10,12,10,12,#E3DDF0,1,12&quot;);</span>
+<span class="fc" id="L142">        return p;</span>
+    }
+
+    public static void estilizarTabela(JTable tabela) {
+<span class="fc" id="L146">        tabela.setRowHeight(30);</span>
+<span class="fc" id="L147">        tabela.setFillsViewportHeight(true);</span>
+<span class="fc" id="L148">        tabela.setAutoCreateRowSorter(true);</span>
+<span class="fc" id="L149">        tabela.setShowVerticalLines(false);</span>
+<span class="fc" id="L150">        tabela.getTableHeader().setReorderingAllowed(false);</span>
+<span class="fc" id="L151">        tabela.getTableHeader().putClientProperty(FlatClientProperties.STYLE,</span>
+                &quot;font: bold; background: #EFEAF8; foreground: #2E1A57; height: 32&quot;);
+<span class="fc" id="L153">        DefaultTableCellRenderer r = new DefaultTableCellRenderer();</span>
+<span class="fc" id="L154">        r.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));</span>
+<span class="fc" id="L155">        tabela.setDefaultRenderer(Object.class, r);</span>
+<span class="fc" id="L156">        tabela.setDefaultRenderer(Long.class, r);</span>
+<span class="fc" id="L157">    }</span>
+
+    /** Nome do componente: usado pelos testes E2E para localizá-lo na janela. */
+    public static &lt;T extends JComponent&gt; T comNome(T componente, String nome) {
+<span class="fc" id="L161">        componente.setName(nome);</span>
+<span class="fc" id="L162">        return componente;</span>
+    }
+
+    public static Icon iconeApp(int pixels) {
+<span class="fc" id="L166">        return new javax.swing.ImageIcon(new javax.swing.ImageIcon(Tema.class.getResource(&quot;/icons/app-icon.png&quot;))</span>
+<span class="fc" id="L167">                .getImage().getScaledInstance(pixels, pixels, Image.SCALE_SMOOTH));</span>
+    }
+
+    /** Painel com fundo em degradê roxo (identidade visual). */
+    static class PainelDegrade extends JPanel {
+        PainelDegrade(LayoutManager layout) {
+<span class="fc" id="L173">            super(layout);</span>
+<span class="fc" id="L174">            setOpaque(false);</span>
+<span class="fc" id="L175">        }</span>
+
+        @Override
+        protected void paintComponent(Graphics g) {
+<span class="fc" id="L179">            Graphics2D g2 = (Graphics2D) g.create();</span>
+<span class="fc" id="L180">            g2.setPaint(new GradientPaint(0, 0, ROXO, getWidth(), getHeight(), ROXO_ESCURO));</span>
+<span class="fc" id="L181">            g2.fillRect(0, 0, getWidth(), getHeight());</span>
+<span class="fc" id="L182">            g2.dispose();</span>
+<span class="fc" id="L183">            super.paintComponent(g);</span>
+<span class="fc" id="L184">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

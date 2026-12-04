@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">MainView.java</span></div><h1>MainView.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.entities.Usuario;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.WindowConstants;
+
+/**
+ * Janela principal. As abas exibidas dependem do perfil autenticado; a proteção real
+ * fica nos Services (a tela apenas mostra o que faz sentido para cada perfil).
+ */
+public class MainView extends JFrame {
+
+    private final ContextoTela ctx;
+    private final LoginView login;
+<span class="fc" id="L20">    private final JTabbedPane abas = Tema.comNome(new JTabbedPane(), &quot;abasPrincipais&quot;);</span>
+
+    public MainView(ContextoTela ctx, LoginView login) {
+<span class="fc" id="L23">        super(&quot;Gerenciador de Eventos&quot;);</span>
+<span class="fc" id="L24">        this.ctx = ctx;</span>
+<span class="fc" id="L25">        this.login = login;</span>
+<span class="fc" id="L26">        Usuario u = ctx.login().getUsuarioLogado();</span>
+<span class="fc" id="L27">        setIconImages(Tema.iconesJanela());</span>
+<span class="fc" id="L28">        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);</span>
+
+<span class="fc" id="L30">        JPanel topo = Tema.cabecalho(&quot;Olá, &quot; + u.getNome(),</span>
+<span class="fc" id="L31">                &quot;Perfil: &quot; + u.getPerfil().getDescricao() + &quot;   •   Login: &quot; + u.getLogin(), Icones.USUARIO);</span>
+<span class="fc" id="L32">        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));</span>
+<span class="fc" id="L33">        acoes.setOpaque(false);</span>
+<span class="fc" id="L34">        JButton conta = Tema.comNome(Tema.botaoCabecalho(&quot;Minha conta&quot;, Icones.CHAVE), &quot;botaoMinhaConta&quot;);</span>
+<span class="fc" id="L35">        JButton sobre = Tema.comNome(Tema.botaoCabecalho(&quot;Sobre&quot;, Icones.SOBRE), &quot;botaoSobre&quot;);</span>
+<span class="fc" id="L36">        JButton sair = Tema.comNome(Tema.botaoCabecalho(&quot;Sair&quot;, Icones.SAIR), &quot;botaoSair&quot;);</span>
+<span class="fc" id="L37">        acoes.add(conta);</span>
+<span class="fc" id="L38">        acoes.add(sobre);</span>
+<span class="fc" id="L39">        acoes.add(sair);</span>
+<span class="fc" id="L40">        topo.add(acoes, BorderLayout.EAST);</span>
+
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        switch (u.getPerfil()) {</span>
+<span class="fc" id="L43">            case ADMINISTRADOR -&gt; abas.addTab(&quot;Usuários&quot;, Icones.USUARIOS.icone(), new UsuariosPanel(ctx));</span>
+<span class="fc" id="L44">            case AUTOR -&gt; abas.addTab(&quot;Meus eventos&quot;, Icones.EVENTO.icone(), new MeusEventosPanel(ctx));</span>
+<span class="fc" id="L45">            case VISUALIZADOR -&gt; abas.addTab(&quot;Eventos compartilhados&quot;, Icones.COMPARTILHAR.icone(),</span>
+                    new EventosCompartilhadosPanel(ctx));
+        }
+
+<span class="fc" id="L49">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L50">        raiz.add(topo, BorderLayout.NORTH);</span>
+<span class="fc" id="L51">        raiz.add(abas, BorderLayout.CENTER);</span>
+<span class="fc" id="L52">        setContentPane(raiz);</span>
+
+<span class="pc" id="L54">        conta.addActionListener(e -&gt; new MinhaContaDialog(this, ctx).setVisible(true));</span>
+<span class="pc" id="L55">        sobre.addActionListener(e -&gt; new SobreDialog(this).setVisible(true));</span>
+<span class="fc" id="L56">        sair.addActionListener(e -&gt; sair());</span>
+
+<span class="fc" id="L58">        setSize(1120, 680);</span>
+<span class="fc" id="L59">        setLocationRelativeTo(null);</span>
+<span class="fc" id="L60">    }</span>
+
+    public void sair() {
+<span class="fc" id="L63">        ctx.login().sair();</span>
+<span class="fc" id="L64">        dispose();</span>
+<span class="fc" id="L65">        login.voltar();</span>
+<span class="fc" id="L66">    }</span>
+
+    public JTabbedPane getAbas() {
+<span class="fc" id="L69">        return abas;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

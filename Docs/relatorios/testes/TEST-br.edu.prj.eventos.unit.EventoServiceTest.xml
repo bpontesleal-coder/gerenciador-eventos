@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.unit.EventoServiceTest" time="1.317" tests="7" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="camposObrigatorios" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="1.283"/>
+  <testcase name="eventoInexistente" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.004"/>
+  <testcase name="autorNaoAlteraNemExcluiEventoDeOutro" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.011"/>
+  <testcase name="autorDoEventoVemDoUsuarioAutenticado" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.003"/>
+  <testcase name="somenteAutorCriaEventos" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.003"/>
+  <testcase name="administradorNaoVeConteudoDeEventos" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.002"/>
+  <testcase name="visualizadorSoLeEventoCompartilhado" classname="br.edu.prj.eventos.unit.EventoServiceTest" time="0.004"/>
+</testsuite>

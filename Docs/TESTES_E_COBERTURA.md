@@ -27,6 +27,8 @@ de produção em `~/.gerenciador-eventos/`.
 
 Resultados reais: [`Docs/relatorios/resumo-execucao.md`](relatorios/resumo-execucao.md)
 (gerado por `Scripts/resumo-relatorios.py` a partir de `target/surefire-reports` e do CSV do JaCoCo).
+Relatórios completos da mesma execução: [`relatorios/testes/`](relatorios/testes/) (Surefire) e
+[`relatorios/cobertura/index.html`](relatorios/cobertura/index.html) (JaCoCo em HTML, CSV e XML).
 
 ### Como o E2E de interface funciona
 - Os componentes recebem nomes (`Tema.comNome(campo, "campoLogin")`) e o teste os localiza percorrendo a janela.

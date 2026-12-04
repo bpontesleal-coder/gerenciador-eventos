@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.controllers</a> &gt; <span class="el_source">LoginController.java</span></div><h1>LoginController.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.controllers;
+
+import br.edu.prj.eventos.entities.Usuario;
+import br.edu.prj.eventos.infra.Sessao;
+import br.edu.prj.eventos.services.AuthService;
+import java.util.Arrays;
+
+/** Tela de login e &quot;Minha conta&quot;. */
+public class LoginController extends BaseController {
+
+    private final AuthService authService;
+
+    public LoginController(Sessao sessao, AuthService authService) {
+<span class="fc" id="L14">        super(sessao);</span>
+<span class="fc" id="L15">        this.authService = authService;</span>
+<span class="fc" id="L16">    }</span>
+
+    public Resposta&lt;Usuario&gt; entrar(String login, char[] senha) {
+<span class="fc" id="L19">        Resposta&lt;Usuario&gt; r = executar(() -&gt; authService.autenticar(login, senha), null);</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if (senha != null) {</span>
+<span class="fc" id="L21">            Arrays.fill(senha, '\0'); // apaga a senha da memória</span>
+        }
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L24">            sessao.iniciar(r.getDados());</span>
+        }
+<span class="fc" id="L26">        return r;</span>
+    }
+
+    public void sair() {
+<span class="fc" id="L30">        sessao.encerrar();</span>
+<span class="fc" id="L31">    }</span>
+
+    public Usuario getUsuarioLogado() {
+<span class="fc" id="L34">        return usuarioLogado();</span>
+    }
+
+    public Resposta&lt;Void&gt; alterarMinhaSenha(char[] atual, char[] nova, char[] confirmacao) {
+<span class="fc" id="L38">        return executar(() -&gt; authService.alterarPropriaSenha(usuarioLogado(), atual, nova, confirmacao),</span>
+                &quot;Senha alterada com sucesso.&quot;);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

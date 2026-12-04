@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompartilhamentoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.services</a> &gt; <span class="el_source">CompartilhamentoService.java</span></div><h1>CompartilhamentoService.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.services;
+
+import br.edu.prj.eventos.entities.Compartilhamento;
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.Perfil;
+import br.edu.prj.eventos.entities.Usuario;
+import br.edu.prj.eventos.repositories.CompartilhamentoRepository;
+import br.edu.prj.eventos.repositories.EventoRepository;
+import br.edu.prj.eventos.repositories.UsuarioRepository;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** Concessão e revogação de acesso aos eventos. */
+public class CompartilhamentoService {
+
+    private final CompartilhamentoRepository compartilhamentos;
+    private final EventoRepository eventos;
+    private final UsuarioRepository usuarios;
+    private final Autorizacao autorizacao;
+
+    public CompartilhamentoService(CompartilhamentoRepository compartilhamentos, EventoRepository eventos,
+<span class="fc" id="L22">                                   UsuarioRepository usuarios, Autorizacao autorizacao) {</span>
+<span class="fc" id="L23">        this.compartilhamentos = compartilhamentos;</span>
+<span class="fc" id="L24">        this.eventos = eventos;</span>
+<span class="fc" id="L25">        this.usuarios = usuarios;</span>
+<span class="fc" id="L26">        this.autorizacao = autorizacao;</span>
+<span class="fc" id="L27">    }</span>
+
+    public Compartilhamento compartilhar(Usuario solicitante, long eventoId, long visualizadorId) {
+<span class="fc" id="L30">        Evento evento = buscarEvento(eventoId);</span>
+<span class="fc" id="L31">        autorizacao.exigirAutorDoEvento(solicitante, evento);</span>
+<span class="fc" id="L32">        Usuario vis = usuarios.buscarPorId(visualizadorId)</span>
+<span class="pc" id="L33">                .orElseThrow(() -&gt; new NegocioException(&quot;Usuário não encontrado.&quot;));</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (vis.getPerfil() != Perfil.VISUALIZADOR) {</span>
+<span class="fc" id="L35">            throw new NegocioException(&quot;Eventos só podem ser compartilhados com usuários do perfil Visualizador.&quot;);</span>
+        }
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!vis.isAtivo()) {</span>
+<span class="fc" id="L38">            throw new NegocioException(&quot;O usuário &quot; + vis.getLogin() + &quot; está desativado.&quot;);</span>
+        }
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (compartilhamentos.existe(eventoId, visualizadorId)) {</span>
+<span class="fc" id="L41">            throw new NegocioException(&quot;O evento já está compartilhado com &quot; + vis.getNome() + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L43">        Compartilhamento c = new Compartilhamento();</span>
+<span class="fc" id="L44">        c.setEventoId(eventoId);</span>
+<span class="fc" id="L45">        c.setVisualizadorId(visualizadorId);</span>
+<span class="fc" id="L46">        c.setVisualizadorNome(vis.getNome());</span>
+<span class="fc" id="L47">        c.setVisualizadorLogin(vis.getLogin());</span>
+<span class="fc" id="L48">        c.setDataCompartilhamento(LocalDateTime.now().withNano(0));</span>
+<span class="fc" id="L49">        return compartilhamentos.inserir(c);</span>
+    }
+
+    public void revogar(Usuario solicitante, long eventoId, long visualizadorId) {
+<span class="fc" id="L53">        Evento evento = buscarEvento(eventoId);</span>
+<span class="fc" id="L54">        autorizacao.exigirAutorDoEvento(solicitante, evento);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (!compartilhamentos.existe(eventoId, visualizadorId)) {</span>
+<span class="nc" id="L56">            throw new NegocioException(&quot;Este compartilhamento não existe.&quot;);</span>
+        }
+<span class="fc" id="L58">        compartilhamentos.excluir(eventoId, visualizadorId);</span>
+<span class="fc" id="L59">    }</span>
+
+    /** Pessoas autorizadas a ver o evento (somente o autor consulta). */
+    public List&lt;Compartilhamento&gt; listarAutorizados(Usuario solicitante, long eventoId) {
+<span class="fc" id="L63">        Evento evento = buscarEvento(eventoId);</span>
+<span class="fc" id="L64">        autorizacao.exigirAutorDoEvento(solicitante, evento);</span>
+<span class="fc" id="L65">        return compartilhamentos.listarPorEvento(eventoId);</span>
+    }
+
+    /** Visualizadores ativos que o autor pode escolher na tela de compartilhamento. */
+    public List&lt;Usuario&gt; listarVisualizadoresDisponiveis(Usuario solicitante) {
+<span class="fc" id="L70">        autorizacao.exigirPerfil(solicitante, Perfil.AUTOR);</span>
+<span class="fc" id="L71">        return usuarios.listar(null, null, Perfil.VISUALIZADOR).stream()</span>
+<span class="fc" id="L72">                .filter(Usuario::isAtivo)</span>
+<span class="fc" id="L73">                .map(Usuario::semCredenciais)</span>
+<span class="fc" id="L74">                .toList();</span>
+    }
+
+    private Evento buscarEvento(long id) {
+<span class="pc" id="L78">        return eventos.buscarPorId(id).orElseThrow(() -&gt; new NegocioException(&quot;Evento não encontrado.&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CompartilhamentoRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repositories</a> &gt; <span class="el_source">CompartilhamentoRepository.java</span></div><h1>CompartilhamentoRepository.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repositories;
+
+import br.edu.prj.eventos.entities.Compartilhamento;
+import br.edu.prj.eventos.infra.DataAccessException;
+import br.edu.prj.eventos.infra.Database;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Acesso à tabela &quot;compartilhamentos&quot;. */
+public class CompartilhamentoRepository {
+
+    private static final String INSERIR =
+            &quot;INSERT INTO compartilhamentos (evento_id, visualizador_id, data_compartilhamento) VALUES (?, ?, ?)&quot;;
+    private static final String EXISTE =
+            &quot;SELECT COUNT(*) FROM compartilhamentos WHERE evento_id = ? AND visualizador_id = ?&quot;;
+    private static final String LISTAR_POR_EVENTO = &quot;&quot;&quot;
+            SELECT c.*, u.nome, u.login
+              FROM compartilhamentos c JOIN usuarios u ON u.id = c.visualizador_id
+             WHERE c.evento_id = ?
+             ORDER BY u.nome COLLATE NOCASE
+            &quot;&quot;&quot;;
+    private static final String EXCLUIR =
+            &quot;DELETE FROM compartilhamentos WHERE evento_id = ? AND visualizador_id = ?&quot;;
+
+    private final Database db;
+
+<span class="fc" id="L33">    public CompartilhamentoRepository(Database db) {</span>
+<span class="fc" id="L34">        this.db = db;</span>
+<span class="fc" id="L35">    }</span>
+
+    public Compartilhamento inserir(Compartilhamento comp) {
+<span class="fc" id="L38">        try (Connection c = db.getConnection();</span>
+<span class="fc" id="L39">             PreparedStatement ps = c.prepareStatement(INSERIR, Statement.RETURN_GENERATED_KEYS)) {</span>
+<span class="fc" id="L40">            ps.setLong(1, comp.getEventoId());</span>
+<span class="fc" id="L41">            ps.setLong(2, comp.getVisualizadorId());</span>
+<span class="fc" id="L42">            ps.setString(3, comp.getDataCompartilhamento().toString());</span>
+<span class="fc" id="L43">            ps.executeUpdate();</span>
+<span class="fc" id="L44">            try (ResultSet rs = ps.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">                if (rs.next()) {</span>
+<span class="fc" id="L46">                    comp.setId(rs.getLong(1));</span>
+                }
+            }
+<span class="fc" id="L49">            return comp;</span>
+<span class="fc" id="L50">        } catch (SQLException e) {</span>
+<span class="fc" id="L51">            throw new DataAccessException(&quot;Erro ao gravar compartilhamento&quot;, e);</span>
+        }
+    }
+
+    public boolean existe(long eventoId, long visualizadorId) {
+<span class="fc" id="L56">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXISTE)) {</span>
+<span class="fc" id="L57">            ps.setLong(1, eventoId);</span>
+<span class="fc" id="L58">            ps.setLong(2, visualizadorId);</span>
+<span class="fc" id="L59">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">                return rs.next() &amp;&amp; rs.getInt(1) &gt; 0;</span>
+            }
+<span class="nc" id="L62">        } catch (SQLException e) {</span>
+<span class="nc" id="L63">            throw new DataAccessException(&quot;Erro ao verificar compartilhamento&quot;, e);</span>
+        }
+    }
+
+    public List&lt;Compartilhamento&gt; listarPorEvento(long eventoId) {
+<span class="fc" id="L68">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(LISTAR_POR_EVENTO)) {</span>
+<span class="fc" id="L69">            ps.setLong(1, eventoId);</span>
+<span class="fc" id="L70">            List&lt;Compartilhamento&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L71">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">                while (rs.next()) {</span>
+<span class="fc" id="L73">                    Compartilhamento comp = new Compartilhamento();</span>
+<span class="fc" id="L74">                    comp.setId(rs.getLong(&quot;id&quot;));</span>
+<span class="fc" id="L75">                    comp.setEventoId(rs.getLong(&quot;evento_id&quot;));</span>
+<span class="fc" id="L76">                    comp.setVisualizadorId(rs.getLong(&quot;visualizador_id&quot;));</span>
+<span class="fc" id="L77">                    comp.setVisualizadorNome(rs.getString(&quot;nome&quot;));</span>
+<span class="fc" id="L78">                    comp.setVisualizadorLogin(rs.getString(&quot;login&quot;));</span>
+<span class="fc" id="L79">                    comp.setDataCompartilhamento(LocalDateTime.parse(rs.getString(&quot;data_compartilhamento&quot;)));</span>
+<span class="fc" id="L80">                    lista.add(comp);</span>
+<span class="fc" id="L81">                }</span>
+            }
+<span class="fc" id="L83">            return lista;</span>
+<span class="nc" id="L84">        } catch (SQLException e) {</span>
+<span class="nc" id="L85">            throw new DataAccessException(&quot;Erro ao listar compartilhamentos&quot;, e);</span>
+        }
+    }
+
+    public void excluir(long eventoId, long visualizadorId) {
+<span class="fc" id="L90">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXCLUIR)) {</span>
+<span class="fc" id="L91">            ps.setLong(1, eventoId);</span>
+<span class="fc" id="L92">            ps.setLong(2, visualizadorId);</span>
+<span class="fc" id="L93">            ps.executeUpdate();</span>
+<span class="nc" id="L94">        } catch (SQLException e) {</span>
+<span class="nc" id="L95">            throw new DataAccessException(&quot;Erro ao revogar compartilhamento&quot;, e);</span>
+<span class="fc" id="L96">        }</span>
+<span class="fc" id="L97">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

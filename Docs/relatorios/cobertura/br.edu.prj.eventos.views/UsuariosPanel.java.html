@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuariosPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">UsuariosPanel.java</span></div><h1>UsuariosPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Perfil;
+import br.edu.prj.eventos.entities.Usuario;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+/** Tela &quot;Usuários&quot;: listagem, filtros e operações administrativas. */
+public class UsuariosPanel extends JPanel {
+
+    private final ContextoTela ctx;
+<span class="fc" id="L25">    private final JTextField filtroNome = Tema.comNome(Tema.campo(new JTextField(12), &quot;Nome&quot;, Icones.BUSCAR), &quot;filtroNome&quot;);</span>
+<span class="fc" id="L26">    private final JTextField filtroLogin = Tema.comNome(Tema.campo(new JTextField(10), &quot;Login&quot;, Icones.USUARIO), &quot;filtroLogin&quot;);</span>
+<span class="fc" id="L27">    private final JComboBox&lt;Object&gt; filtroPerfil = Tema.comNome(new JComboBox&lt;&gt;(), &quot;filtroPerfil&quot;);</span>
+<span class="fc" id="L28">    private final UsuarioTableModel modelo = new UsuarioTableModel();</span>
+<span class="fc" id="L29">    private final JTable tabela = Tema.comNome(new JTable(modelo), &quot;tabelaUsuarios&quot;);</span>
+
+    public UsuariosPanel(ContextoTela ctx) {
+<span class="fc" id="L32">        super(new BorderLayout(8, 8));</span>
+<span class="fc" id="L33">        this.ctx = ctx;</span>
+<span class="fc" id="L34">        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+
+<span class="fc" id="L36">        filtroPerfil.addItem(&quot;Todos&quot;);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        for (Perfil p : Perfil.values()) {</span>
+<span class="fc" id="L38">            filtroPerfil.addItem(p);</span>
+        }
+<span class="fc" id="L40">        JPanel filtros = Tema.cartao(new FlowLayout(FlowLayout.LEFT, 6, 4));</span>
+<span class="fc" id="L41">        filtros.add(Tema.tituloSecao(&quot;Filtros&quot;, Icones.FILTRO));</span>
+<span class="fc" id="L42">        filtros.add(filtroNome);</span>
+<span class="fc" id="L43">        filtros.add(filtroLogin);</span>
+<span class="fc" id="L44">        filtros.add(new JLabel(&quot;Perfil&quot;));</span>
+<span class="fc" id="L45">        filtros.add(filtroPerfil);</span>
+<span class="fc" id="L46">        JButton buscar = Tema.comNome(Tema.botao(&quot;Buscar&quot;, Icones.BUSCAR), &quot;botaoBuscar&quot;);</span>
+<span class="fc" id="L47">        JButton limpar = Tema.comNome(Tema.botao(&quot;Limpar&quot;, Icones.LIMPAR), &quot;botaoLimpar&quot;);</span>
+<span class="fc" id="L48">        filtros.add(buscar);</span>
+<span class="fc" id="L49">        filtros.add(limpar);</span>
+
+<span class="fc" id="L51">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));</span>
+<span class="fc" id="L52">        JButton novo = Tema.comNome(Tema.botaoPrimario(&quot;Novo usuário&quot;, Icones.ADICIONAR), &quot;botaoNovoUsuario&quot;);</span>
+<span class="fc" id="L53">        JButton editar = Tema.comNome(Tema.botao(&quot;Editar&quot;, Icones.EDITAR), &quot;botaoEditarUsuario&quot;);</span>
+<span class="fc" id="L54">        JButton situacao = Tema.comNome(Tema.botao(&quot;Ativar/Desativar&quot;, Icones.ATIVAR), &quot;botaoSituacao&quot;);</span>
+<span class="fc" id="L55">        JButton senha = Tema.comNome(Tema.botao(&quot;Redefinir senha&quot;, Icones.CHAVE), &quot;botaoRedefinirSenha&quot;);</span>
+<span class="fc" id="L56">        JButton excluir = Tema.comNome(Tema.botao(&quot;Excluir&quot;, Icones.EXCLUIR), &quot;botaoExcluirUsuario&quot;);</span>
+<span class="fc" id="L57">        botoes.add(novo);</span>
+<span class="fc" id="L58">        botoes.add(editar);</span>
+<span class="fc" id="L59">        botoes.add(situacao);</span>
+<span class="fc" id="L60">        botoes.add(senha);</span>
+<span class="fc" id="L61">        botoes.add(excluir);</span>
+
+<span class="fc" id="L63">        Tema.estilizarTabela(tabela);</span>
+<span class="fc" id="L64">        tabela.getColumnModel().getColumn(0).setMaxWidth(60);</span>
+
+<span class="fc" id="L66">        add(filtros, BorderLayout.NORTH);</span>
+<span class="fc" id="L67">        add(new JScrollPane(tabela), BorderLayout.CENTER);</span>
+<span class="fc" id="L68">        add(botoes, BorderLayout.SOUTH);</span>
+
+<span class="fc" id="L70">        buscar.addActionListener(e -&gt; carregar());</span>
+<span class="pc" id="L71">        filtroNome.addActionListener(e -&gt; carregar());</span>
+<span class="pc" id="L72">        filtroLogin.addActionListener(e -&gt; carregar());</span>
+<span class="fc" id="L73">        limpar.addActionListener(e -&gt; {</span>
+<span class="nc" id="L74">            filtroNome.setText(&quot;&quot;);</span>
+<span class="nc" id="L75">            filtroLogin.setText(&quot;&quot;);</span>
+<span class="nc" id="L76">            filtroPerfil.setSelectedIndex(0);</span>
+<span class="nc" id="L77">            carregar();</span>
+<span class="nc" id="L78">        });</span>
+<span class="pc" id="L79">        novo.addActionListener(e -&gt; abrirFormulario(null));</span>
+<span class="fc" id="L80">        editar.addActionListener(e -&gt; {</span>
+<span class="nc" id="L81">            Usuario u = selecionado();</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            if (u != null) {</span>
+<span class="nc" id="L83">                abrirFormulario(u);</span>
+            }
+<span class="nc" id="L85">        });</span>
+<span class="pc" id="L86">        situacao.addActionListener(e -&gt; alternarSituacao());</span>
+<span class="pc" id="L87">        senha.addActionListener(e -&gt; redefinirSenha());</span>
+<span class="pc" id="L88">        excluir.addActionListener(e -&gt; excluir());</span>
+<span class="fc" id="L89">        tabela.addMouseListener(new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="nc bnc" id="L92" title="All 4 branches missed.">                if (e.getClickCount() == 2 &amp;&amp; selecionado() != null) {</span>
+<span class="nc" id="L93">                    abrirFormulario(selecionado());</span>
+                }
+<span class="nc" id="L95">            }</span>
+        });
+<span class="fc" id="L97">        carregar();</span>
+<span class="fc" id="L98">    }</span>
+
+    public void carregar() {
+<span class="fc" id="L101">        Object p = filtroPerfil.getSelectedItem();</span>
+<span class="fc" id="L102">        Resposta&lt;List&lt;Usuario&gt;&gt; r = ctx.usuarios().listar(filtroNome.getText(), filtroLogin.getText(),</span>
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">                p instanceof Perfil perfil ? perfil : null);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L105">            modelo.setDados(r.getDados());</span>
+        } else {
+<span class="nc" id="L107">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L109">    }</span>
+
+    private Usuario selecionado() {
+<span class="nc" id="L112">        int linha = tabela.getSelectedRow();</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (linha &lt; 0) {</span>
+<span class="nc" id="L114">            ctx.mensagens().erro(this, &quot;Selecione um usuário na tabela.&quot;);</span>
+<span class="nc" id="L115">            return null;</span>
+        }
+<span class="nc" id="L117">        return modelo.get(tabela.convertRowIndexToModel(linha));</span>
+    }
+
+    private void abrirFormulario(Usuario u) {
+<span class="nc" id="L121">        UsuarioFormDialog d = new UsuarioFormDialog(SwingUtilities.getWindowAncestor(this), ctx, u);</span>
+<span class="nc" id="L122">        d.setVisible(true);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">        if (d.isSalvo()) {</span>
+<span class="nc" id="L124">            carregar();</span>
+        }
+<span class="nc" id="L126">    }</span>
+
+    private void alternarSituacao() {
+<span class="nc" id="L129">        Usuario u = selecionado();</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (u == null) {</span>
+<span class="nc" id="L131">            return;</span>
+        }
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        String acao = u.isAtivo() ? &quot;desativar&quot; : &quot;ativar&quot;;</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (!ctx.mensagens().confirmar(this, &quot;Deseja &quot; + acao + &quot; a conta de &quot; + u.getNome() + &quot;?&quot;)) {</span>
+<span class="nc" id="L135">            return;</span>
+        }
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        mostrar(ctx.usuarios().alterarSituacao(u.getId(), !u.isAtivo()));</span>
+<span class="nc" id="L138">    }</span>
+
+    private void redefinirSenha() {
+<span class="nc" id="L141">        Usuario u = selecionado();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (u == null) {</span>
+<span class="nc" id="L143">            return;</span>
+        }
+<span class="nc" id="L145">        char[] nova = ctx.mensagens().pedirSenha(this, &quot;Nova senha para &quot; + u.getLogin()</span>
+                + &quot; (mín. 6 caracteres, com letra e número):&quot;);
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (nova != null) {</span>
+<span class="nc" id="L148">            mostrar(ctx.usuarios().redefinirSenha(u.getId(), nova));</span>
+        }
+<span class="nc" id="L150">    }</span>
+
+    private void excluir() {
+<span class="nc" id="L153">        Usuario u = selecionado();</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (u == null) {</span>
+<span class="nc" id="L155">            return;</span>
+        }
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (ctx.mensagens().confirmar(this, &quot;Excluir definitivamente o usuário &quot; + u.getNome() + &quot;?&quot;)) {</span>
+<span class="nc" id="L158">            mostrar(ctx.usuarios().excluir(u.getId()));</span>
+        }
+<span class="nc" id="L160">    }</span>
+
+    private void mostrar(Resposta&lt;?&gt; r) {
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="nc" id="L164">            ctx.mensagens().info(this, r.getMensagem());</span>
+<span class="nc" id="L165">            carregar();</span>
+        } else {
+<span class="nc" id="L167">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="nc" id="L169">    }</span>
+
+    public JTable getTabela() {
+<span class="nc" id="L172">        return tabela;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

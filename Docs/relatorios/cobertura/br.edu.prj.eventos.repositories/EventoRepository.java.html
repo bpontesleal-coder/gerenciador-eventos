@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventoRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repositories</a> &gt; <span class="el_source">EventoRepository.java</span></div><h1>EventoRepository.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repositories;
+
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.FiltroEvento;
+import br.edu.prj.eventos.infra.DataAccessException;
+import br.edu.prj.eventos.infra.Database;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Acesso à tabela &quot;eventos&quot;. As consultas com filtros usam texto SQL FIXO:
+ * cada filtro é uma condição &quot;(? IS NULL OR ...)&quot; que fica desligada quando o parâmetro é nulo,
+ * e a ordenação é escolhida por parâmetro dentro de um CASE. Nada digitado vira SQL.
+ */
+public class EventoRepository {
+
+    private static final String INSERIR =
+            &quot;INSERT INTO eventos (nome, data, local, descricao, autor_id) VALUES (?, ?, ?, ?, ?)&quot;;
+    private static final String ATUALIZAR =
+            &quot;UPDATE eventos SET nome = ?, data = ?, local = ?, descricao = ? WHERE id = ?&quot;;
+    private static final String EXCLUIR = &quot;DELETE FROM eventos WHERE id = ?&quot;;
+    private static final String POR_ID = &quot;&quot;&quot;
+            SELECT e.*, u.nome AS autor_nome
+              FROM eventos e JOIN usuarios u ON u.id = e.autor_id
+             WHERE e.id = ?
+            &quot;&quot;&quot;;
+    private static final String EXISTE_DUPLICADO =
+            &quot;SELECT COUNT(*) FROM eventos WHERE autor_id = ? AND nome = ? AND data = ? AND local = ?&quot;;
+
+    /** Eventos do autor. Parâmetro 1 = autor; demais = filtros (ver {@link #preencherFiltros}). */
+    private static final String LISTAR_DO_AUTOR = &quot;&quot;&quot;
+            SELECT e.*, u.nome AS autor_nome
+              FROM eventos e JOIN usuarios u ON u.id = e.autor_id
+             WHERE e.autor_id = ?
+               AND (? IS NULL OR e.nome LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR e.local LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR u.nome LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR e.data &gt;= ?)
+               AND (? IS NULL OR e.data &lt;= ?)
+             ORDER BY CASE WHEN ? = 'NOME' THEN e.nome END COLLATE NOCASE,
+                      CASE WHEN ? = 'LOCAL' THEN e.local END COLLATE NOCASE,
+                      e.data DESC, e.nome COLLATE NOCASE
+            &quot;&quot;&quot;;
+
+    /** Eventos compartilhados com o visualizador. Parâmetro 1 = visualizador; demais = filtros. */
+    private static final String LISTAR_COMPARTILHADOS = &quot;&quot;&quot;
+            SELECT e.*, u.nome AS autor_nome
+              FROM eventos e
+              JOIN usuarios u ON u.id = e.autor_id
+              JOIN compartilhamentos c ON c.evento_id = e.id
+             WHERE c.visualizador_id = ?
+               AND (? IS NULL OR e.nome LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR e.local LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR u.nome LIKE ? ESCAPE '\\')
+               AND (? IS NULL OR e.data &gt;= ?)
+               AND (? IS NULL OR e.data &lt;= ?)
+             ORDER BY CASE WHEN ? = 'NOME' THEN e.nome END COLLATE NOCASE,
+                      CASE WHEN ? = 'LOCAL' THEN e.local END COLLATE NOCASE,
+                      e.data DESC, e.nome COLLATE NOCASE
+            &quot;&quot;&quot;;
+
+    private final Database db;
+
+<span class="fc" id="L71">    public EventoRepository(Database db) {</span>
+<span class="fc" id="L72">        this.db = db;</span>
+<span class="fc" id="L73">    }</span>
+
+    public Evento inserir(Evento e) {
+<span class="fc" id="L76">        try (Connection c = db.getConnection();</span>
+<span class="fc" id="L77">             PreparedStatement ps = c.prepareStatement(INSERIR, Statement.RETURN_GENERATED_KEYS)) {</span>
+<span class="fc" id="L78">            ps.setString(1, e.getNome());</span>
+<span class="fc" id="L79">            ps.setString(2, e.getData().toString());</span>
+<span class="fc" id="L80">            ps.setString(3, e.getLocal());</span>
+<span class="fc" id="L81">            ps.setString(4, e.getDescricao());</span>
+<span class="fc" id="L82">            ps.setLong(5, e.getAutorId());</span>
+<span class="fc" id="L83">            ps.executeUpdate();</span>
+<span class="fc" id="L84">            try (ResultSet rs = ps.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                if (rs.next()) {</span>
+<span class="fc" id="L86">                    e.setId(rs.getLong(1));</span>
+                }
+            }
+<span class="fc" id="L89">            return e;</span>
+<span class="nc" id="L90">        } catch (SQLException ex) {</span>
+<span class="nc" id="L91">            throw new DataAccessException(&quot;Erro ao inserir evento&quot;, ex);</span>
+        }
+    }
+
+    public void atualizar(Evento e) {
+<span class="fc" id="L96">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(ATUALIZAR)) {</span>
+<span class="fc" id="L97">            ps.setString(1, e.getNome());</span>
+<span class="fc" id="L98">            ps.setString(2, e.getData().toString());</span>
+<span class="fc" id="L99">            ps.setString(3, e.getLocal());</span>
+<span class="fc" id="L100">            ps.setString(4, e.getDescricao());</span>
+<span class="fc" id="L101">            ps.setLong(5, e.getId());</span>
+<span class="fc" id="L102">            ps.executeUpdate();</span>
+<span class="nc" id="L103">        } catch (SQLException ex) {</span>
+<span class="nc" id="L104">            throw new DataAccessException(&quot;Erro ao atualizar evento&quot;, ex);</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">    }</span>
+
+    /** Mídias e compartilhamentos do evento são apagados junto (ON DELETE CASCADE). */
+    public void excluir(long id) {
+<span class="fc" id="L110">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXCLUIR)) {</span>
+<span class="fc" id="L111">            ps.setLong(1, id);</span>
+<span class="fc" id="L112">            ps.executeUpdate();</span>
+<span class="nc" id="L113">        } catch (SQLException ex) {</span>
+<span class="nc" id="L114">            throw new DataAccessException(&quot;Erro ao excluir evento&quot;, ex);</span>
+<span class="fc" id="L115">        }</span>
+<span class="fc" id="L116">    }</span>
+
+    public Optional&lt;Evento&gt; buscarPorId(long id) {
+<span class="fc" id="L119">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(POR_ID)) {</span>
+<span class="fc" id="L120">            ps.setLong(1, id);</span>
+<span class="fc" id="L121">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">                return rs.next() ? Optional.of(mapear(rs)) : Optional.empty();</span>
+            }
+<span class="nc" id="L124">        } catch (SQLException ex) {</span>
+<span class="nc" id="L125">            throw new DataAccessException(&quot;Erro ao buscar evento&quot;, ex);</span>
+        }
+    }
+
+    public List&lt;Evento&gt; listarPorAutor(long autorId, FiltroEvento filtro) {
+<span class="fc" id="L130">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(LISTAR_DO_AUTOR)) {</span>
+<span class="fc" id="L131">            return executarListagem(ps, autorId, filtro);</span>
+<span class="nc" id="L132">        } catch (SQLException ex) {</span>
+<span class="nc" id="L133">            throw new DataAccessException(&quot;Erro ao listar eventos do autor&quot;, ex);</span>
+        }
+    }
+
+    public List&lt;Evento&gt; listarCompartilhadosCom(long visualizadorId, FiltroEvento filtro) {
+<span class="fc" id="L138">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(LISTAR_COMPARTILHADOS)) {</span>
+<span class="fc" id="L139">            return executarListagem(ps, visualizadorId, filtro);</span>
+<span class="nc" id="L140">        } catch (SQLException ex) {</span>
+<span class="nc" id="L141">            throw new DataAccessException(&quot;Erro ao listar eventos compartilhados&quot;, ex);</span>
+        }
+    }
+
+    public boolean existeDuplicado(long autorId, String nome, LocalDate data, String local) {
+<span class="fc" id="L146">        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(EXISTE_DUPLICADO)) {</span>
+<span class="fc" id="L147">            ps.setLong(1, autorId);</span>
+<span class="fc" id="L148">            ps.setString(2, nome);</span>
+<span class="fc" id="L149">            ps.setString(3, data.toString());</span>
+<span class="fc" id="L150">            ps.setString(4, local);</span>
+<span class="fc" id="L151">            try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="pc bpc" id="L152" title="1 of 4 branches missed.">                return rs.next() &amp;&amp; rs.getInt(1) &gt; 0;</span>
+            }
+<span class="nc" id="L154">        } catch (SQLException ex) {</span>
+<span class="nc" id="L155">            throw new DataAccessException(&quot;Erro ao verificar evento&quot;, ex);</span>
+        }
+    }
+
+    /** Preenche os parâmetros (usuário + filtros) e executa uma das consultas de listagem. */
+    private List&lt;Evento&gt; executarListagem(PreparedStatement ps, long usuarioId, FiltroEvento filtro)
+            throws SQLException {
+<span class="fc" id="L162">        ps.setLong(1, usuarioId);</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        preencherFiltros(ps, filtro == null ? new FiltroEvento() : filtro);</span>
+<span class="fc" id="L164">        List&lt;Evento&gt; lista = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L165">        try (ResultSet rs = ps.executeQuery()) {</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">            while (rs.next()) {</span>
+<span class="fc" id="L167">                lista.add(mapear(rs));</span>
+            }
+        }
+<span class="fc" id="L170">        return lista;</span>
+    }
+
+    /** Preenche os parâmetros 2 a 13 das consultas de listagem (cada filtro aparece duas vezes). */
+    private static void preencherFiltros(PreparedStatement ps, FiltroEvento f) throws SQLException {
+<span class="fc" id="L175">        String nome = Sql.contem(f.getNome());</span>
+<span class="fc" id="L176">        String local = Sql.contem(f.getLocal());</span>
+<span class="fc" id="L177">        String autor = Sql.contem(f.getAutor());</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">        String inicio = f.getDataInicio() == null ? null : f.getDataInicio().toString();</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        String fim = f.getDataFim() == null ? null : f.getDataFim().toString();</span>
+<span class="fc" id="L180">        String[] valores = {nome, nome, local, local, autor, autor, inicio, inicio, fim, fim};</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        for (int i = 0; i &lt; valores.length; i++) {</span>
+<span class="fc" id="L182">            ps.setString(i + 2, valores[i]);</span>
+        }
+<span class="fc" id="L184">        ps.setString(12, f.getOrdenacao().name());</span>
+<span class="fc" id="L185">        ps.setString(13, f.getOrdenacao().name());</span>
+<span class="fc" id="L186">    }</span>
+
+    private Evento mapear(ResultSet rs) throws SQLException {
+<span class="fc" id="L189">        Evento e = new Evento();</span>
+<span class="fc" id="L190">        e.setId(rs.getLong(&quot;id&quot;));</span>
+<span class="fc" id="L191">        e.setNome(rs.getString(&quot;nome&quot;));</span>
+<span class="fc" id="L192">        e.setData(LocalDate.parse(rs.getString(&quot;data&quot;)));</span>
+<span class="fc" id="L193">        e.setLocal(rs.getString(&quot;local&quot;));</span>
+<span class="fc" id="L194">        e.setDescricao(rs.getString(&quot;descricao&quot;));</span>
+<span class="fc" id="L195">        e.setAutorId(rs.getLong(&quot;autor_id&quot;));</span>
+<span class="fc" id="L196">        e.setAutorNome(rs.getString(&quot;autor_nome&quot;));</span>
+<span class="fc" id="L197">        return e;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

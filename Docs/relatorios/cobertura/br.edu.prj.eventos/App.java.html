@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>App.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos</a> &gt; <span class="el_source">App.java</span></div><h1>App.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos;
+
+import br.edu.prj.eventos.infra.AppContext;
+import br.edu.prj.eventos.infra.DadosIniciais;
+import br.edu.prj.eventos.infra.Database;
+import br.edu.prj.eventos.views.ContextoTela;
+import br.edu.prj.eventos.views.LoginView;
+import br.edu.prj.eventos.views.Mensagens;
+import br.edu.prj.eventos.views.MensagensSwing;
+import br.edu.prj.eventos.views.SplashScreenView;
+import br.edu.prj.eventos.views.Tema;
+import java.lang.reflect.InvocationTargetException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.SwingUtilities;
+
+/** Ponto de entrada da aplicação. */
+public final class App {
+
+    public static final String NOME = &quot;Gerenciador de Eventos&quot;;
+    public static final String VERSAO = &quot;1.0.0&quot;;
+
+<span class="fc" id="L23">    private static final Logger LOG = Logger.getLogger(App.class.getName());</span>
+
+    private App() {
+    }
+
+    public static void main(String[] args) throws InterruptedException, InvocationTargetException {
+<span class="nc" id="L29">        SwingUtilities.invokeAndWait(Tema::aplicar);</span>
+<span class="nc" id="L30">        Mensagens mensagens = new MensagensSwing();</span>
+<span class="nc" id="L31">        SplashScreenView[] splash = new SplashScreenView[1];</span>
+<span class="nc" id="L32">        SwingUtilities.invokeAndWait(() -&gt; {</span>
+<span class="nc" id="L33">            splash[0] = new SplashScreenView();</span>
+<span class="nc" id="L34">            splash[0].setVisible(true);</span>
+<span class="nc" id="L35">        });</span>
+        try {
+<span class="nc" id="L37">            progresso(splash[0], 30, &quot;Abrindo banco de dados...&quot;);</span>
+<span class="nc" id="L38">            AppContext app = new AppContext(Database.padrao());</span>
+<span class="nc" id="L39">            progresso(splash[0], 70, &quot;Verificando dados iniciais...&quot;);</span>
+<span class="nc" id="L40">            new DadosIniciais(app).popularSeVazio();</span>
+<span class="nc" id="L41">            progresso(splash[0], 100, &quot;Pronto!&quot;);</span>
+<span class="nc" id="L42">            ContextoTela ctx = contextoTela(app, mensagens);</span>
+<span class="nc" id="L43">            SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L44">                splash[0].dispose();</span>
+<span class="nc" id="L45">                new LoginView(ctx).setVisible(true);</span>
+<span class="nc" id="L46">            });</span>
+<span class="nc" id="L47">        } catch (RuntimeException e) {</span>
+            // o detalhe técnico vai para o log; o usuário recebe uma mensagem simples
+<span class="nc" id="L49">            LOG.log(Level.SEVERE, &quot;Falha ao iniciar o sistema&quot;, e);</span>
+<span class="nc" id="L50">            SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L51">                splash[0].dispose();</span>
+<span class="nc" id="L52">                mensagens.erro(null, &quot;Não foi possível iniciar o sistema. Verifique se ele já está aberto &quot;</span>
+                        + &quot;e se há permissão de escrita na pasta do usuário.&quot;);
+<span class="nc" id="L54">                System.exit(1);</span>
+<span class="nc" id="L55">            });</span>
+<span class="nc" id="L56">        }</span>
+<span class="nc" id="L57">    }</span>
+
+    /** Monta o que as telas podem usar: apenas os Controllers e as mensagens. */
+    public static ContextoTela contextoTela(AppContext app, Mensagens mensagens) {
+<span class="fc" id="L61">        return new ContextoTela(app.loginController, app.usuarioController, app.eventoController,</span>
+                app.midiaController, app.compartilhamentoController, app.backupController, mensagens);
+    }
+
+    private static void progresso(SplashScreenView splash, int valor, String texto) {
+<span class="nc" id="L66">        SwingUtilities.invokeLater(() -&gt; splash.progresso(valor, texto));</span>
+<span class="nc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

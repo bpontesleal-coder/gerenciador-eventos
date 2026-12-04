@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PacoteExportacao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.dto</a> &gt; <span class="el_source">PacoteExportacao.java</span></div><h1>PacoteExportacao.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.dto;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Estrutura gravada nos arquivos de exportação (JSON e binário).
+ * Os compartilhamentos são exportados pelo LOGIN do visualizador, e não pelo id,
+ * porque os ids podem ser diferentes na base onde o arquivo será importado.
+ */
+<span class="fc" id="L11">public class PacoteExportacao {</span>
+
+    public static final int VERSAO_FORMATO = 1;
+
+<span class="fc" id="L15">    public int versao = VERSAO_FORMATO;</span>
+<span class="fc" id="L16">    public String aplicacao = &quot;Gerenciador de Eventos&quot;;</span>
+    public String exportadoPor;
+    public String dataExportacao;
+<span class="fc" id="L19">    public List&lt;EventoExportado&gt; eventos = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L21">    public static class EventoExportado {</span>
+        public long idOriginal;
+        public String nome;
+        public String data; // formato ISO yyyy-MM-dd
+        public String local;
+        public String descricao;
+<span class="fc" id="L27">        public List&lt;MidiaExportada&gt; midias = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L28">        public List&lt;String&gt; compartilhadoCom = new ArrayList&lt;&gt;();</span>
+    }
+
+<span class="fc" id="L31">    public static class MidiaExportada {</span>
+        public String tipo;
+        public String nomeArquivo;
+        public String mimeType;
+        public byte[] conteudo; // no JSON vira texto Base64
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

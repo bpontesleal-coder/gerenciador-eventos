@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DadosIniciais.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.infra</a> &gt; <span class="el_source">DadosIniciais.java</span></div><h1>DadosIniciais.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.infra;
+
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.Usuario;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Popula uma base VAZIA com as contas de teste dos três perfis, eventos, compartilhamentos
+ * (script db/dados-demonstracao.sql) e as imagens/vídeos de exemplo (pasta sample/).
+ * As mídias passam pelo MidiaService, que valida o conteúdo e grava os bytes no banco.
+ */
+public class DadosIniciais {
+
+    private static final String SCRIPT = &quot;/db/dados-demonstracao.sql&quot;;
+
+    /** Mídias de exemplo de cada evento de demonstração (login do autor, nome do evento, arquivos). */
+<span class="fc" id="L20">    private static final List&lt;MidiasDoEvento&gt; MIDIAS = List.of(</span>
+<span class="fc" id="L21">            new MidiasDoEvento(&quot;ana.autora&quot;, &quot;Viagem a Porto de Galinhas&quot;, List.of(&quot;praia.jpg&quot;, &quot;video-praia.mp4&quot;)),</span>
+<span class="fc" id="L22">            new MidiasDoEvento(&quot;ana.autora&quot;, &quot;Formatura 2026&quot;, List.of(&quot;festa.png&quot;, &quot;video-festa.mp4&quot;)),</span>
+<span class="fc" id="L23">            new MidiasDoEvento(&quot;ana.autora&quot;, &quot;Reunião do projeto PRJ&quot;, List.of(&quot;reuniao.jpg&quot;)),</span>
+<span class="fc" id="L24">            new MidiasDoEvento(&quot;carlos.autor&quot;, &quot;Trilha na Serra do Mar&quot;, List.of(&quot;trilha.jpg&quot;)));</span>
+
+<span class="fc" id="L26">    private record MidiasDoEvento(String loginAutor, String nomeEvento, List&lt;String&gt; arquivos) {</span>
+    }
+
+    private final AppContext ctx;
+
+<span class="fc" id="L31">    public DadosIniciais(AppContext ctx) {</span>
+<span class="fc" id="L32">        this.ctx = ctx;</span>
+<span class="fc" id="L33">    }</span>
+
+    /** Cria os dados somente se ainda não houver nenhum usuário. Retorna true se criou. */
+    public boolean popularSeVazio() {
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (ctx.usuarioRepository.contar() &gt; 0) {</span>
+<span class="nc" id="L38">            return false;</span>
+        }
+<span class="fc" id="L40">        ctx.database.executarScript(SCRIPT);</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        for (MidiasDoEvento item : MIDIAS) {</span>
+<span class="fc" id="L42">            Usuario autor = ctx.usuarioRepository.buscarPorLogin(item.loginAutor()).orElseThrow();</span>
+<span class="fc" id="L43">            Map&lt;String, Evento&gt; eventos = new java.util.HashMap&lt;&gt;();</span>
+<span class="fc" id="L44">            ctx.eventoRepository.listarPorAutor(autor.getId(), null).forEach(e -&gt; eventos.put(e.getNome(), e));</span>
+<span class="fc" id="L45">            Evento evento = eventos.get(item.nomeEvento());</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            for (String arquivo : item.arquivos()) {</span>
+<span class="fc" id="L47">                ctx.midiaService.adicionar(autor, evento.getId(), arquivo, lerRecurso(&quot;/sample/&quot; + arquivo));</span>
+<span class="fc" id="L48">            }</span>
+<span class="fc" id="L49">        }</span>
+<span class="fc" id="L50">        return true;</span>
+    }
+
+    private static byte[] lerRecurso(String caminho) {
+<span class="fc" id="L54">        try (InputStream in = DadosIniciais.class.getResourceAsStream(caminho)) {</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if (in == null) {</span>
+<span class="nc" id="L56">                throw new IllegalStateException(&quot;Recurso de demonstração ausente: &quot; + caminho);</span>
+            }
+<span class="fc" id="L58">            return in.readAllBytes();</span>
+<span class="nc" id="L59">        } catch (IOException e) {</span>
+<span class="nc" id="L60">            throw new IllegalStateException(&quot;Falha ao ler &quot; + caminho, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

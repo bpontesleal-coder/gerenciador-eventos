@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Autorizacao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.services</a> &gt; <span class="el_source">Autorizacao.java</span></div><h1>Autorizacao.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.services;
+
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.Perfil;
+import br.edu.prj.eventos.entities.Usuario;
+import br.edu.prj.eventos.repositories.CompartilhamentoRepository;
+import br.edu.prj.eventos.repositories.UsuarioRepository;
+
+/**
+ * Centraliza as regras de permissão (matriz do item 2.4 do enunciado).
+ *
+ * Toda operação dos Services passa por aqui antes de agir, então esconder um botão na tela
+ * não é a única proteção: chamar o método diretamente também é bloqueado.
+ * O perfil e a situação da conta são sempre lidos do BANCO (e não do objeto recebido),
+ * de modo que uma conta desativada ou com perfil alterado perde o acesso imediatamente.
+ */
+public class Autorizacao {
+
+    private final UsuarioRepository usuarios;
+    private final CompartilhamentoRepository compartilhamentos;
+
+<span class="fc" id="L22">    public Autorizacao(UsuarioRepository usuarios, CompartilhamentoRepository compartilhamentos) {</span>
+<span class="fc" id="L23">        this.usuarios = usuarios;</span>
+<span class="fc" id="L24">        this.compartilhamentos = compartilhamentos;</span>
+<span class="fc" id="L25">    }</span>
+
+    /** Confirma que a conta existe e está ativa; devolve os dados atuais do banco. */
+    public Usuario exigirAutenticado(Usuario solicitante) {
+<span class="pc bpc" id="L29" title="1 of 4 branches missed.">        if (solicitante == null || solicitante.getId() == null) {</span>
+<span class="fc" id="L30">            throw new AcessoNegadoException(&quot;É necessário estar autenticado.&quot;);</span>
+        }
+<span class="fc" id="L32">        Usuario atual = usuarios.buscarPorId(solicitante.getId())</span>
+<span class="pc" id="L33">                .orElseThrow(() -&gt; new AcessoNegadoException(&quot;Sessão inválida. Entre novamente.&quot;));</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (!atual.isAtivo()) {</span>
+<span class="fc" id="L35">            throw new AcessoNegadoException(&quot;Conta desativada.&quot;);</span>
+        }
+<span class="fc" id="L37">        return atual;</span>
+    }
+
+    public Usuario exigirPerfil(Usuario solicitante, Perfil perfil) {
+<span class="fc" id="L41">        Usuario atual = exigirAutenticado(solicitante);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (atual.getPerfil() != perfil) {</span>
+<span class="fc" id="L43">            throw new AcessoNegadoException(&quot;Operação permitida somente para o perfil &quot; + perfil.getDescricao() + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L45">        return atual;</span>
+    }
+
+    /** Somente o autor do evento pode alterar, excluir, compartilhar ou gerenciar as mídias dele. */
+    public void exigirAutorDoEvento(Usuario solicitante, Evento evento) {
+<span class="fc" id="L50">        Usuario atual = exigirPerfil(solicitante, Perfil.AUTOR);</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (!atual.getId().equals(evento.getAutorId())) {</span>
+<span class="fc" id="L52">            throw new AcessoNegadoException(&quot;Você só pode gerenciar eventos de sua autoria.&quot;);</span>
+        }
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * Pode consultar o evento: o próprio autor ou um visualizador com quem ele foi compartilhado.
+     * O administrador NÃO tem acesso automático ao conteúdo dos eventos.
+     * O compartilhamento é consultado no banco a cada acesso, por isso a revogação vale na próxima consulta.
+     */
+    public void exigirLeituraDoEvento(Usuario solicitante, Evento evento) {
+<span class="fc" id="L62">        Usuario atual = exigirAutenticado(solicitante);</span>
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">        boolean ehAutor = atual.getPerfil() == Perfil.AUTOR &amp;&amp; atual.getId().equals(evento.getAutorId());</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        boolean ehVisualizadorAutorizado = atual.getPerfil() == Perfil.VISUALIZADOR</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                &amp;&amp; compartilhamentos.existe(evento.getId(), atual.getId());</span>
+<span class="fc bfc" id="L66" title="All 4 branches covered.">        if (!ehAutor &amp;&amp; !ehVisualizadorAutorizado) {</span>
+<span class="fc" id="L67">            throw new AcessoNegadoException(&quot;Você não tem permissão para acessar este evento.&quot;);</span>
+        }
+<span class="fc" id="L69">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

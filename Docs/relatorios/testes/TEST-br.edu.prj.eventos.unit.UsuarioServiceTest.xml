@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.127" tests="8" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="redefinirSenhaValidaNovaSenha" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.049"/>
+  <testcase name="somenteAdministradorGerenciaUsuarios" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.004"/>
+  <testcase name="naoExcluiAutorComEventos" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.002"/>
+  <testcase name="loginDuplicadoEhRejeitado" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.002"/>
+  <testcase name="criarGuardaHashESaltNuncaASenha" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.056"/>
+  <testcase name="naoDesativaOUltimoAdministrador" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.004"/>
+  <testcase name="naoExcluiAPropriaConta" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.002"/>
+  <testcase name="perfilObrigatorio" classname="br.edu.prj.eventos.unit.UsuarioServiceTest" time="0.002"/>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.749" tests="9" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="contaDesativadaEPerfil" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.094"/>
+  <testcase name="importacaoComTamanhoAbusivo" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.055"/>
+  <testcase name="sqlSomenteParametrizado" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.026"/>
+  <testcase name="bloqueioPorForcaBruta" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.292"/>
+  <testcase name="credenciaisNaoSaemDosServicos" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.078"/>
+  <testcase name="contaDesativadaDuranteASessao" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.078"/>
+  <testcase name="senhasNaoFicamEmTextoPuro" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.038"/>
+  <testcase name="enumeracaoDeMidias" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.045"/>
+  <testcase name="semSegredosNoRepositorio" classname="br.edu.prj.eventos.seguranca.AuditoriaSegurancaTest" time="0.035"/>
+</testsuite>

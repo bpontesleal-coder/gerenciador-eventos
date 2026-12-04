@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">LoginView.java</span></div><h1>LoginView.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Usuario;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
+
+/** Tela de login: identificação e autenticação. */
+public class LoginView extends JFrame {
+
+    private final ContextoTela ctx;
+<span class="fc" id="L26">    private final JTextField campoLogin = Tema.comNome(Tema.campo(new JTextField(20), &quot;Login&quot;, Icones.USUARIO), &quot;campoLogin&quot;);</span>
+<span class="fc" id="L27">    private final JPasswordField campoSenha = Tema.comNome(Tema.campo(new JPasswordField(20), &quot;Senha&quot;, Icones.SENHA), &quot;campoSenha&quot;);</span>
+<span class="fc" id="L28">    private final JButton botaoEntrar = Tema.comNome(Tema.botaoPrimario(&quot;Entrar&quot;, Icones.CHAVE), &quot;botaoEntrar&quot;);</span>
+    private MainView janelaPrincipal;
+
+    public LoginView(ContextoTela ctx) {
+<span class="fc" id="L32">        super(&quot;Gerenciador de Eventos - Login&quot;);</span>
+<span class="fc" id="L33">        this.ctx = ctx;</span>
+<span class="fc" id="L34">        setIconImages(Tema.iconesJanela());</span>
+<span class="fc" id="L35">        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);</span>
+
+<span class="fc" id="L37">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L38">        raiz.add(painelMarca(), BorderLayout.WEST);</span>
+<span class="fc" id="L39">        raiz.add(painelFormulario(), BorderLayout.CENTER);</span>
+<span class="fc" id="L40">        setContentPane(raiz);</span>
+
+<span class="fc" id="L42">        getRootPane().setDefaultButton(botaoEntrar);</span>
+<span class="fc" id="L43">        botaoEntrar.addActionListener(e -&gt; entrar());</span>
+<span class="fc" id="L44">        pack();</span>
+<span class="fc" id="L45">        setResizable(false);</span>
+<span class="fc" id="L46">        setLocationRelativeTo(null);</span>
+<span class="fc" id="L47">    }</span>
+
+    private JPanel painelMarca() {
+<span class="fc" id="L50">        JPanel marca = new Tema.PainelDegrade(new GridBagLayout());</span>
+<span class="fc" id="L51">        marca.setPreferredSize(new Dimension(280, 360));</span>
+<span class="fc" id="L52">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="fc" id="L53">        c.gridx = 0;</span>
+<span class="fc" id="L54">        c.insets = new Insets(6, 20, 6, 20);</span>
+<span class="fc" id="L55">        marca.add(new JLabel(Tema.iconeApp(96)), c);</span>
+<span class="fc" id="L56">        JLabel nome = new JLabel(&quot;&lt;html&gt;&lt;center&gt;Gerenciador&lt;br&gt;de Eventos&lt;/center&gt;&lt;/html&gt;&quot;, SwingConstants.CENTER);</span>
+<span class="fc" id="L57">        nome.setFont(nome.getFont().deriveFont(Font.BOLD, 24f));</span>
+<span class="fc" id="L58">        nome.setForeground(Color.WHITE);</span>
+<span class="fc" id="L59">        marca.add(nome, c);</span>
+<span class="fc" id="L60">        JLabel slogan = new JLabel(&quot;&lt;html&gt;&lt;center&gt;Organize, guarde e compartilhe&lt;br&gt;seus momentos&lt;/center&gt;&lt;/html&gt;&quot;,</span>
+                SwingConstants.CENTER);
+<span class="fc" id="L62">        slogan.setForeground(Tema.TEXTO_CLARO);</span>
+<span class="fc" id="L63">        marca.add(slogan, c);</span>
+<span class="fc" id="L64">        return marca;</span>
+    }
+
+    private JPanel painelFormulario() {
+<span class="fc" id="L68">        JPanel form = new JPanel(new GridBagLayout());</span>
+<span class="fc" id="L69">        form.setBackground(Color.WHITE);</span>
+<span class="fc" id="L70">        form.setBorder(BorderFactory.createEmptyBorder(30, 36, 30, 36));</span>
+<span class="fc" id="L71">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="fc" id="L72">        c.gridx = 0;</span>
+<span class="fc" id="L73">        c.fill = GridBagConstraints.HORIZONTAL;</span>
+<span class="fc" id="L74">        c.insets = new Insets(6, 0, 6, 0);</span>
+
+<span class="fc" id="L76">        JLabel titulo = new JLabel(&quot;Bem-vindo(a)&quot;);</span>
+<span class="fc" id="L77">        titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 22f));</span>
+<span class="fc" id="L78">        titulo.setForeground(Tema.ROXO_ESCURO);</span>
+<span class="fc" id="L79">        form.add(titulo, c);</span>
+<span class="fc" id="L80">        JLabel subtitulo = new JLabel(&quot;Entre com seu login e senha para continuar&quot;);</span>
+<span class="fc" id="L81">        subtitulo.setForeground(Tema.CINZA);</span>
+<span class="fc" id="L82">        form.add(subtitulo, c);</span>
+
+<span class="fc" id="L84">        c.insets = new Insets(18, 0, 4, 0);</span>
+<span class="fc" id="L85">        form.add(new JLabel(&quot;Login&quot;), c);</span>
+<span class="fc" id="L86">        c.insets = new Insets(0, 0, 4, 0);</span>
+<span class="fc" id="L87">        form.add(campoLogin, c);</span>
+<span class="fc" id="L88">        c.insets = new Insets(10, 0, 4, 0);</span>
+<span class="fc" id="L89">        form.add(new JLabel(&quot;Senha&quot;), c);</span>
+<span class="fc" id="L90">        c.insets = new Insets(0, 0, 4, 0);</span>
+<span class="fc" id="L91">        campoSenha.putClientProperty(&quot;JPasswordField.showRevealButton&quot;, true);</span>
+<span class="fc" id="L92">        form.add(campoSenha, c);</span>
+<span class="fc" id="L93">        c.insets = new Insets(20, 0, 0, 0);</span>
+<span class="fc" id="L94">        form.add(botaoEntrar, c);</span>
+<span class="fc" id="L95">        return form;</span>
+    }
+
+    private void entrar() {
+<span class="fc" id="L99">        Resposta&lt;Usuario&gt; r = ctx.login().entrar(campoLogin.getText(), campoSenha.getPassword());</span>
+<span class="fc" id="L100">        campoSenha.setText(&quot;&quot;);</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!r.isSucesso()) {</span>
+<span class="fc" id="L102">            ctx.mensagens().erro(this, r.getMensagem());</span>
+<span class="fc" id="L103">            return;</span>
+        }
+<span class="fc" id="L105">        janelaPrincipal = new MainView(ctx, this);</span>
+<span class="fc" id="L106">        janelaPrincipal.setVisible(true);</span>
+<span class="fc" id="L107">        setVisible(false);</span>
+<span class="fc" id="L108">    }</span>
+
+    /** Chamado ao sair da conta: volta para o login. */
+    public void voltar() {
+<span class="fc" id="L112">        janelaPrincipal = null;</span>
+<span class="fc" id="L113">        campoLogin.setText(&quot;&quot;);</span>
+<span class="fc" id="L114">        setVisible(true);</span>
+<span class="fc" id="L115">        campoLogin.requestFocusInWindow();</span>
+<span class="fc" id="L116">    }</span>
+
+    public MainView getJanelaPrincipal() {
+<span class="fc" id="L119">        return janelaPrincipal;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

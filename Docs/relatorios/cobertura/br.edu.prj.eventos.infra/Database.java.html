@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Database.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.infra</a> &gt; <span class="el_source">Database.java</span></div><h1>Database.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.infra;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Responsável por abrir conexoes com o SQLite e criar as tabelas.
+ *
+ * Local do banco (em ordem de prioridade):
+ * 1. propriedade de sistema &quot;ge.db&quot; (usada pelos testes, ex.: -Dge.db=target/teste.db);
+ * 2. pasta do usuário: ~/.gerenciador-eventos/eventos.db (funciona no instalador,
+ *    sem depender de caminhos da maquina de desenvolvimento).
+ */
+public class Database {
+
+    private final String url;
+
+<span class="fc" id="L28">    public Database(String caminhoArquivo) {</span>
+<span class="fc" id="L29">        Path caminho = Paths.get(caminhoArquivo).toAbsolutePath();</span>
+        try {
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (caminho.getParent() != null) {</span>
+<span class="fc" id="L32">                Files.createDirectories(caminho.getParent());</span>
+            }
+<span class="nc" id="L34">        } catch (IOException e) {</span>
+<span class="nc" id="L35">            throw new IllegalStateException(&quot;Não foi possível criar a pasta do banco: &quot; + caminho.getParent(), e);</span>
+<span class="fc" id="L36">        }</span>
+<span class="fc" id="L37">        this.url = &quot;jdbc:sqlite:&quot; + caminho;</span>
+<span class="fc" id="L38">        criarTabelas();</span>
+<span class="fc" id="L39">    }</span>
+
+    /** Banco padrão da aplicação. */
+    public static Database padrao() {
+<span class="nc" id="L43">        String caminho = System.getProperty(&quot;ge.db&quot;);</span>
+<span class="nc bnc" id="L44" title="All 4 branches missed.">        if (caminho == null || caminho.isBlank()) {</span>
+<span class="nc" id="L45">            caminho = Paths.get(System.getProperty(&quot;user.home&quot;), &quot;.gerenciador-eventos&quot;, &quot;eventos.db&quot;).toString();</span>
+        }
+<span class="nc" id="L47">        return new Database(caminho);</span>
+    }
+
+    public Connection getConnection() throws SQLException {
+<span class="fc" id="L51">        Connection conn = DriverManager.getConnection(url);</span>
+<span class="fc" id="L52">        try (Statement st = conn.createStatement()) {</span>
+            // Liga a verificacao de chaves estrangeiras (no SQLite vem desligada)
+<span class="fc" id="L54">            st.execute(&quot;PRAGMA foreign_keys = ON&quot;);</span>
+        }
+<span class="fc" id="L56">        return conn;</span>
+    }
+
+    public String getUrl() {
+<span class="nc" id="L60">        return url;</span>
+    }
+
+    /**
+     * Executa um script SQL que faz parte da própria aplicação (pasta resources), em uma transação.
+     * Usado para inicializar a base de demonstração. Nunca recebe texto vindo do usuário.
+     */
+    public void executarScript(String recurso) {
+        String script;
+<span class="fc" id="L69">        try (InputStream in = Database.class.getResourceAsStream(recurso)) {</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">            if (in == null) {</span>
+<span class="nc" id="L71">                throw new IllegalStateException(&quot;Script não encontrado: &quot; + recurso);</span>
+            }
+<span class="fc" id="L73">            script = new String(in.readAllBytes(), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L74">        } catch (IOException e) {</span>
+<span class="nc" id="L75">            throw new IllegalStateException(&quot;Erro ao ler o script &quot; + recurso, e);</span>
+<span class="fc" id="L76">        }</span>
+<span class="fc" id="L77">        try (Connection conn = getConnection(); Statement st = conn.createStatement()) {</span>
+<span class="fc" id="L78">            conn.setAutoCommit(false);</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">            for (String comando : comandosDoScript(script)) {</span>
+<span class="fc" id="L80">                st.execute(comando);</span>
+<span class="fc" id="L81">            }</span>
+<span class="fc" id="L82">            conn.commit();</span>
+<span class="nc" id="L83">        } catch (SQLException e) {</span>
+<span class="nc" id="L84">            throw new IllegalStateException(&quot;Erro ao executar o script &quot; + recurso + &quot;: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L85">        }</span>
+<span class="fc" id="L86">    }</span>
+
+    /** Remove comentários &quot;--&quot; e separa os comandos por &quot;;&quot; (os scripts não usam &quot;;&quot; dentro de textos). */
+    private static List&lt;String&gt; comandosDoScript(String script) {
+<span class="fc" id="L90">        StringBuilder semComentarios = new StringBuilder();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        for (String linha : script.split(&quot;\\R&quot;)) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (!linha.trim().startsWith(&quot;--&quot;)) {</span>
+<span class="fc" id="L93">                semComentarios.append(linha).append('\n');</span>
+            }
+        }
+<span class="fc" id="L96">        List&lt;String&gt; comandos = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (String comando : semComentarios.toString().split(&quot;;&quot;)) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (!comando.isBlank()) {</span>
+<span class="fc" id="L99">                comandos.add(comando.trim());</span>
+            }
+        }
+<span class="fc" id="L102">        return comandos;</span>
+    }
+
+    private void criarTabelas() {
+<span class="fc" id="L106">        String[] ddl = {</span>
+            &quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS usuarios (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome        TEXT    NOT NULL,
+                login       TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+                senha_hash  TEXT    NOT NULL,
+                salt        TEXT    NOT NULL,
+                perfil      TEXT    NOT NULL CHECK (perfil IN ('ADMINISTRADOR','AUTOR','VISUALIZADOR')),
+                ativo       INTEGER NOT NULL DEFAULT 1
+            )
+            &quot;&quot;&quot;,
+            &quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS eventos (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                nome        TEXT    NOT NULL,
+                data        TEXT    NOT NULL,
+                local       TEXT    NOT NULL,
+                descricao   TEXT,
+                autor_id    INTEGER NOT NULL REFERENCES usuarios(id)
+            )
+            &quot;&quot;&quot;,
+            &quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS midias (
+                id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                evento_id     INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+                tipo          TEXT    NOT NULL CHECK (tipo IN ('IMAGEM','VIDEO')),
+                nome_arquivo  TEXT    NOT NULL,
+                mime_type     TEXT    NOT NULL,
+                tamanho       INTEGER NOT NULL,
+                data_inclusao TEXT    NOT NULL,
+                conteudo      BLOB    NOT NULL
+            )
+            &quot;&quot;&quot;,
+            &quot;&quot;&quot;
+            CREATE TABLE IF NOT EXISTS compartilhamentos (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                evento_id       INTEGER NOT NULL REFERENCES eventos(id) ON DELETE CASCADE,
+                visualizador_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+                data_compartilhamento TEXT NOT NULL,
+                UNIQUE (evento_id, visualizador_id)
+            )
+            &quot;&quot;&quot;,
+            &quot;CREATE INDEX IF NOT EXISTS idx_eventos_autor ON eventos(autor_id)&quot;,
+            &quot;CREATE INDEX IF NOT EXISTS idx_midias_evento ON midias(evento_id)&quot;,
+            &quot;CREATE INDEX IF NOT EXISTS idx_comp_visualizador ON compartilhamentos(visualizador_id)&quot;
+        };
+<span class="fc" id="L153">        try (Connection conn = getConnection(); Statement st = conn.createStatement()) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            for (String sql : ddl) {</span>
+<span class="fc" id="L155">                st.execute(sql);</span>
+            }
+<span class="nc" id="L157">        } catch (SQLException e) {</span>
+<span class="nc" id="L158">            throw new IllegalStateException(&quot;Erro ao criar as tabelas do banco: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L159">        }</span>
+<span class="fc" id="L160">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

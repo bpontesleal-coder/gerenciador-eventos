@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ArquivoExportacaoJson.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.repositories</a> &gt; <span class="el_source">ArquivoExportacaoJson.java</span></div><h1>ArquivoExportacaoJson.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.repositories;
+
+import br.edu.prj.eventos.dto.PacoteExportacao;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+
+/** Grava e le o pacote de exportação em formato texto (JSON, UTF-8). */
+<span class="fc" id="L19">public class ArquivoExportacaoJson {</span>
+
+<span class="fc" id="L21">    private final Gson gson = new GsonBuilder()</span>
+<span class="fc" id="L22">            .setPrettyPrinting()</span>
+<span class="fc" id="L23">            .registerTypeHierarchyAdapter(byte[].class,</span>
+<span class="fc" id="L24">                    (JsonSerializer&lt;byte[]&gt;) (src, t, ctx) -&gt; new JsonPrimitive(Base64.getEncoder().encodeToString(src)))</span>
+<span class="fc" id="L25">            .registerTypeHierarchyAdapter(byte[].class,</span>
+                    (JsonDeserializer&lt;byte[]&gt;) (json, t, ctx) -&gt; {
+                        try {
+<span class="fc" id="L28">                            return Base64.getDecoder().decode(json.getAsString());</span>
+<span class="nc" id="L29">                        } catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L30">                            throw new JsonParseException(&quot;Conteúdo Base64 inválido&quot;, e);</span>
+                        }
+                    })
+<span class="fc" id="L33">            .create();</span>
+
+    public void gravar(PacoteExportacao pacote, Path destino) throws IOException {
+<span class="fc" id="L36">        try (Writer w = Files.newBufferedWriter(destino, StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L37">            gson.toJson(pacote, w);</span>
+        }
+<span class="fc" id="L39">    }</span>
+
+    /** @throws IOException se o arquivo não puder ser lido ou não for um JSON válido */
+    public PacoteExportacao ler(Path origem) throws IOException {
+<span class="fc" id="L43">        try (Reader r = Files.newBufferedReader(origem, StandardCharsets.UTF_8)) {</span>
+<span class="fc" id="L44">            PacoteExportacao p = gson.fromJson(r, PacoteExportacao.class);</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">            if (p == null) {</span>
+<span class="nc" id="L46">                throw new ArquivoInvalidoException(&quot;Arquivo vazio.&quot;);</span>
+            }
+<span class="fc" id="L48">            return p;</span>
+<span class="fc" id="L49">        } catch (JsonParseException e) {</span>
+<span class="fc" id="L50">            throw new ArquivoInvalidoException(&quot;O arquivo não contém um JSON de exportação válido.&quot;, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

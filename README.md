@@ -119,6 +119,9 @@ exclusiva, com nome gerado pelo sistema, e apagado ao fechar o player (ou, no pi
 
 - Relatórios gerados: `target/surefire-reports/` e `target/site/jacoco/index.html`.
 - Resumo da execução entregue: [`Docs/relatorios/resumo-execucao.md`](Docs/relatorios/resumo-execucao.md).
+- Relatórios completos da execução entregue (cópia de `target/`, que não vai no pacote por ser pasta temporária do build):
+  testes em [`Docs/relatorios/testes/`](Docs/relatorios/testes/) (Surefire, TXT e XML) e cobertura em
+  [`Docs/relatorios/cobertura/index.html`](Docs/relatorios/cobertura/index.html) (JaCoCo; abrir no navegador).
 - Os testes E2E de interface abrem janelas por alguns segundos; não mexa no mouse enquanto rodam.
   Em Linux sem monitor o script usa `xvfb-run`.
 

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioFormDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">UsuarioFormDialog.java</span></div><h1>UsuarioFormDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Perfil;
+import br.edu.prj.eventos.entities.Usuario;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+
+/** Tela &quot;Cadastro de usuário&quot; (inclusão e edição). */
+public class UsuarioFormDialog extends JDialog {
+
+    private final ContextoTela ctx;
+    private final Usuario original;
+<span class="fc" id="L27">    private final JTextField nome = Tema.comNome(new JTextField(24), &quot;campoNomeUsuario&quot;);</span>
+<span class="fc" id="L28">    private final JTextField login = Tema.comNome(new JTextField(16), &quot;campoLoginUsuario&quot;);</span>
+<span class="fc" id="L29">    private final JPasswordField senha = Tema.comNome(new JPasswordField(16), &quot;campoSenhaUsuario&quot;);</span>
+<span class="fc" id="L30">    private final JComboBox&lt;Perfil&gt; perfil = Tema.comNome(new JComboBox&lt;&gt;(Perfil.values()), &quot;campoPerfil&quot;);</span>
+<span class="fc" id="L31">    private final JCheckBox ativo = Tema.comNome(new JCheckBox(&quot;Conta ativa&quot;, true), &quot;campoAtivo&quot;);</span>
+<span class="fc" id="L32">    private final JButton salvar = Tema.comNome(Tema.botaoPrimario(&quot;Salvar&quot;, Icones.SALVAR), &quot;botaoSalvarUsuario&quot;);</span>
+    private boolean salvo;
+
+    public UsuarioFormDialog(Window pai, ContextoTela ctx, Usuario usuario) {
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        super(pai, usuario == null ? &quot;Novo usuário&quot; : &quot;Editar usuário&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="fc" id="L37">        this.ctx = ctx;</span>
+<span class="fc" id="L38">        this.original = usuario;</span>
+
+<span class="fc" id="L40">        JPanel form = new JPanel(new GridBagLayout());</span>
+<span class="fc" id="L41">        form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));</span>
+<span class="fc" id="L42">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="fc" id="L43">        c.insets = new Insets(5, 5, 5, 5);</span>
+<span class="fc" id="L44">        c.anchor = GridBagConstraints.WEST;</span>
+<span class="fc" id="L45">        int y = 0;</span>
+<span class="fc" id="L46">        y = linha(form, c, y, &quot;Nome*:&quot;, nome);</span>
+<span class="fc" id="L47">        y = linha(form, c, y, &quot;Login*:&quot;, login);</span>
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (usuario == null) {</span>
+<span class="fc" id="L49">            y = linha(form, c, y, &quot;Senha*:&quot;, senha);</span>
+        }
+<span class="fc" id="L51">        y = linha(form, c, y, &quot;Perfil*:&quot;, perfil);</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (usuario != null) {</span>
+<span class="nc" id="L53">            linha(form, c, y, &quot;&quot;, ativo);</span>
+<span class="nc" id="L54">            nome.setText(usuario.getNome());</span>
+<span class="nc" id="L55">            login.setText(usuario.getLogin());</span>
+<span class="nc" id="L56">            perfil.setSelectedItem(usuario.getPerfil());</span>
+<span class="nc" id="L57">            ativo.setSelected(usuario.isAtivo());</span>
+        }
+
+<span class="fc" id="L60">        JButton cancelar = Tema.botao(&quot;Cancelar&quot;, Icones.CANCELAR);</span>
+<span class="fc" id="L61">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));</span>
+<span class="fc" id="L62">        botoes.add(cancelar);</span>
+<span class="fc" id="L63">        botoes.add(salvar);</span>
+
+<span class="fc" id="L65">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L66">        raiz.add(Tema.cabecalho(getTitle(), &quot;Campos com * são obrigatórios&quot;, Icones.USUARIO), BorderLayout.NORTH);</span>
+<span class="fc" id="L67">        raiz.add(form, BorderLayout.CENTER);</span>
+<span class="fc" id="L68">        raiz.add(botoes, BorderLayout.SOUTH);</span>
+<span class="fc" id="L69">        setContentPane(raiz);</span>
+<span class="fc" id="L70">        getRootPane().setDefaultButton(salvar);</span>
+
+<span class="fc" id="L72">        salvar.addActionListener(e -&gt; salvar());</span>
+<span class="pc" id="L73">        cancelar.addActionListener(e -&gt; dispose());</span>
+<span class="fc" id="L74">        pack();</span>
+<span class="fc" id="L75">        setLocationRelativeTo(pai);</span>
+<span class="fc" id="L76">    }</span>
+
+    private static int linha(JPanel p, GridBagConstraints c, int y, String rotulo, java.awt.Component campo) {
+<span class="fc" id="L79">        c.gridx = 0;</span>
+<span class="fc" id="L80">        c.gridy = y;</span>
+<span class="fc" id="L81">        p.add(new JLabel(rotulo), c);</span>
+<span class="fc" id="L82">        c.gridx = 1;</span>
+<span class="fc" id="L83">        p.add(campo, c);</span>
+<span class="fc" id="L84">        return y + 1;</span>
+    }
+
+    private void salvar() {
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        Long id = original == null ? null : original.getId();</span>
+<span class="fc" id="L89">        Resposta&lt;Usuario&gt; r = ctx.usuarios().salvar(id, nome.getText(), login.getText(),</span>
+<span class="fc" id="L90">                senha.getPassword(), (Perfil) perfil.getSelectedItem(), ativo.isSelected());</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L92">            salvo = true;</span>
+<span class="fc" id="L93">            ctx.mensagens().info(this, r.getMensagem());</span>
+<span class="fc" id="L94">            dispose();</span>
+        } else {
+<span class="nc" id="L96">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L98">    }</span>
+
+    public boolean isSalvo() {
+<span class="fc" id="L101">        return salvo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

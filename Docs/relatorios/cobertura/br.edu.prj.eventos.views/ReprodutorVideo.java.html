@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReprodutorVideo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">ReprodutorVideo.java</span></div><h1>ReprodutorVideo.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.MidiaController;
+import br.edu.prj.eventos.entities.Midia;
+import java.awt.Desktop;
+import java.awt.Window;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+
+/**
+ * Decide como reproduzir um vídeo guardado no banco.
+ * &lt;ul&gt;
+ *   &lt;li&gt;mp4 e m4v: player interno ({@link VideoDialog}, JavaFX Media);&lt;/li&gt;
+ *   &lt;li&gt;mov, avi, mkv e webm: o JavaFX não decodifica esses contêineres, então o vídeo é
+ *       aberto no reprodutor padrão do sistema operacional.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Em ambos os casos os bytes são gravados num arquivo temporário, porque os players
+ * leem de arquivo e não da memória.
+ */
+public final class ReprodutorVideo {
+
+    /** Formatos que o JavaFX Media reproduz (contêiner MP4 com H.264/AAC). */
+<span class="nc" id="L25">    public static final Set&lt;String&gt; FORMATOS_PLAYER_INTERNO = Set.of(&quot;mp4&quot;, &quot;m4v&quot;);</span>
+
+    private ReprodutorVideo() {
+    }
+
+    /** @return null se deu certo, ou a mensagem de erro */
+    public static String reproduzir(Window pai, Midia video) {
+<span class="nc" id="L32">        String ext = MidiaController.extensao(video.getNomeArquivo());</span>
+        try {
+<span class="nc" id="L34">            Path arquivo = gravarTemporario(video.getConteudo(), ext);</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">            if (FORMATOS_PLAYER_INTERNO.contains(ext)) {</span>
+<span class="nc" id="L36">                new VideoDialog(pai, video.getNomeArquivo(), arquivo).setVisible(true);</span>
+<span class="nc" id="L37">                return null;</span>
+            }
+<span class="nc" id="L39">            return abrirNoSistema(arquivo);</span>
+<span class="nc" id="L40">        } catch (IOException e) {</span>
+<span class="nc" id="L41">            return &quot;Não foi possível preparar o vídeo para reprodução.&quot;;</span>
+        }
+    }
+
+    /** Abre o arquivo no reprodutor padrão do sistema operacional. */
+    static String abrirNoSistema(Path arquivo) {
+<span class="nc bnc" id="L47" title="All 4 branches missed.">        if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {</span>
+<span class="nc" id="L48">            return &quot;Este sistema não permite abrir o reprodutor de vídeo automaticamente.&quot;;</span>
+        }
+        try {
+<span class="nc" id="L51">            Desktop.getDesktop().open(arquivo.toFile());</span>
+<span class="nc" id="L52">            return null;</span>
+<span class="nc" id="L53">        } catch (IOException e) {</span>
+<span class="nc" id="L54">            return &quot;Nenhum reprodutor de vídeo instalado conseguiu abrir este arquivo.&quot;;</span>
+        }
+    }
+
+    /**
+     * Grava o vídeo numa pasta temporária exclusiva. O nome do arquivo é gerado pelo
+     * sistema (não usa o nome original), e só a extensão já validada é aproveitada.
+     */
+    private static Path gravarTemporario(byte[] conteudo, String ext) throws IOException {
+<span class="nc" id="L63">        Path pasta = Files.createTempDirectory(&quot;gerenciador-eventos-&quot;);</span>
+<span class="nc" id="L64">        Path arquivo = Files.createTempFile(pasta, &quot;video-&quot;, &quot;.&quot; + ext);</span>
+<span class="nc" id="L65">        Files.write(arquivo, conteudo);</span>
+<span class="nc" id="L66">        pasta.toFile().deleteOnExit();</span>
+<span class="nc" id="L67">        arquivo.toFile().deleteOnExit();</span>
+<span class="nc" id="L68">        return arquivo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

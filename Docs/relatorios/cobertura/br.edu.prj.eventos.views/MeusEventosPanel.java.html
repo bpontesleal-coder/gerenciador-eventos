@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MeusEventosPanel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">MeusEventosPanel.java</span></div><h1>MeusEventosPanel.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.BackupController;
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.dto.ResultadoImportacao;
+import br.edu.prj.eventos.entities.Evento;
+import br.edu.prj.eventos.entities.FiltroEvento;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+/** Tela &quot;Meus eventos&quot; (autor): consulta e gerenciamento dos próprios eventos. */
+public class MeusEventosPanel extends JPanel {
+
+    private final ContextoTela ctx;
+    private final FiltroEventosPanel filtros;
+<span class="fc" id="L29">    private final EventoTableModel modelo = new EventoTableModel();</span>
+<span class="fc" id="L30">    private final JTable tabela = Tema.comNome(new JTable(modelo), &quot;tabelaMeusEventos&quot;);</span>
+
+    public MeusEventosPanel(ContextoTela ctx) {
+<span class="fc" id="L33">        super(new BorderLayout(8, 8));</span>
+<span class="fc" id="L34">        this.ctx = ctx;</span>
+<span class="fc" id="L35">        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));</span>
+<span class="fc" id="L36">        filtros = new FiltroEventosPanel(false, ctx.mensagens(), this::carregar);</span>
+
+<span class="fc" id="L38">        Tema.estilizarTabela(tabela);</span>
+<span class="fc" id="L39">        tabela.getColumnModel().getColumn(0).setMaxWidth(60);</span>
+<span class="fc" id="L40">        tabela.removeColumn(tabela.getColumnModel().getColumn(4)); // o autor é sempre o próprio usuário</span>
+
+<span class="fc" id="L42">        JButton novo = Tema.comNome(Tema.botaoPrimario(&quot;Novo evento&quot;, Icones.ADICIONAR), &quot;botaoNovoEvento&quot;);</span>
+<span class="fc" id="L43">        JButton editar = Tema.comNome(Tema.botao(&quot;Editar&quot;, Icones.EDITAR), &quot;botaoEditarEvento&quot;);</span>
+<span class="fc" id="L44">        JButton excluir = Tema.comNome(Tema.botao(&quot;Excluir&quot;, Icones.EXCLUIR), &quot;botaoExcluirEvento&quot;);</span>
+<span class="fc" id="L45">        JButton midias = Tema.comNome(Tema.botao(&quot;Mídias&quot;, Icones.IMAGEM), &quot;botaoMidias&quot;);</span>
+<span class="fc" id="L46">        JButton compartilhar = Tema.comNome(Tema.botao(&quot;Compartilhar&quot;, Icones.COMPARTILHAR), &quot;botaoCompartilhar&quot;);</span>
+<span class="fc" id="L47">        JButton detalhes = Tema.comNome(Tema.botao(&quot;Detalhes&quot;, Icones.DETALHES), &quot;botaoDetalhes&quot;);</span>
+<span class="fc" id="L48">        JButton exportar = Tema.comNome(Tema.botao(&quot;Exportar&quot;, Icones.EXPORTAR), &quot;botaoExportar&quot;);</span>
+<span class="fc" id="L49">        JButton importar = Tema.comNome(Tema.botao(&quot;Importar&quot;, Icones.IMPORTAR), &quot;botaoImportar&quot;);</span>
+<span class="fc" id="L50">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        for (JButton b : new JButton[]{novo, editar, excluir, midias, compartilhar, detalhes, exportar, importar}) {</span>
+<span class="fc" id="L52">            botoes.add(b);</span>
+        }
+
+<span class="fc" id="L55">        JPanel cartaoFiltros = Tema.cartao(new BorderLayout());</span>
+<span class="fc" id="L56">        cartaoFiltros.add(filtros);</span>
+<span class="fc" id="L57">        add(cartaoFiltros, BorderLayout.NORTH);</span>
+<span class="fc" id="L58">        add(new JScrollPane(tabela), BorderLayout.CENTER);</span>
+<span class="fc" id="L59">        add(botoes, BorderLayout.SOUTH);</span>
+
+<span class="pc" id="L61">        novo.addActionListener(e -&gt; abrirFormulario(null));</span>
+<span class="pc" id="L62">        editar.addActionListener(e -&gt; comSelecionado(this::abrirFormulario));</span>
+<span class="pc" id="L63">        excluir.addActionListener(e -&gt; comSelecionado(this::excluir));</span>
+<span class="pc" id="L64">        midias.addActionListener(e -&gt; comSelecionado(ev -&gt; {</span>
+<span class="nc" id="L65">            new MidiasDialog(janela(), ctx, ev).setVisible(true);</span>
+<span class="nc" id="L66">        }));</span>
+<span class="pc" id="L67">        compartilhar.addActionListener(e -&gt; comSelecionado(ev -&gt; {</span>
+<span class="nc" id="L68">            new CompartilhamentoDialog(janela(), ctx, ev).setVisible(true);</span>
+<span class="nc" id="L69">        }));</span>
+<span class="pc" id="L70">        detalhes.addActionListener(e -&gt; comSelecionado(ev -&gt; DetalhesEventoDialog.abrir(janela(), ctx, ev.getId())));</span>
+<span class="pc" id="L71">        exportar.addActionListener(e -&gt; exportar());</span>
+<span class="pc" id="L72">        importar.addActionListener(e -&gt; importar());</span>
+<span class="fc" id="L73">        tabela.addMouseListener(new MouseAdapter() {</span>
+            @Override
+            public void mouseClicked(MouseEvent e) {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">                if (e.getClickCount() == 2) {</span>
+<span class="nc" id="L77">                    comSelecionado(ev -&gt; DetalhesEventoDialog.abrir(janela(), ctx, ev.getId()));</span>
+                }
+<span class="nc" id="L79">            }</span>
+        });
+<span class="fc" id="L81">        carregar();</span>
+<span class="fc" id="L82">    }</span>
+
+    public void carregar() {
+<span class="fc" id="L85">        FiltroEvento f = filtros.getFiltro();</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (f == null) {</span>
+<span class="nc" id="L87">            return;</span>
+        }
+<span class="fc" id="L89">        Resposta&lt;List&lt;Evento&gt;&gt; r = ctx.eventos().listarMeus(f);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L91">            modelo.setDados(r.getDados());</span>
+        } else {
+<span class="nc" id="L93">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L95">    }</span>
+
+    private Window janela() {
+<span class="nc" id="L98">        return SwingUtilities.getWindowAncestor(this);</span>
+    }
+
+    private void comSelecionado(java.util.function.Consumer&lt;Evento&gt; acao) {
+<span class="nc" id="L102">        int linha = tabela.getSelectedRow();</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (linha &lt; 0) {</span>
+<span class="nc" id="L104">            ctx.mensagens().erro(this, &quot;Selecione um evento na tabela.&quot;);</span>
+<span class="nc" id="L105">            return;</span>
+        }
+<span class="nc" id="L107">        acao.accept(modelo.get(tabela.convertRowIndexToModel(linha)));</span>
+<span class="nc" id="L108">    }</span>
+
+    private void abrirFormulario(Evento ev) {
+<span class="nc" id="L111">        EventoFormDialog d = new EventoFormDialog(janela(), ctx, ev);</span>
+<span class="nc" id="L112">        d.setVisible(true);</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (d.getSalvo() != null) {</span>
+<span class="nc" id="L114">            carregar();</span>
+        }
+<span class="nc" id="L116">    }</span>
+
+    private void excluir(Evento ev) {
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        if (!ctx.mensagens().confirmar(this, &quot;Excluir o evento \&quot;&quot; + ev.getNome()</span>
+                + &quot;\&quot;?\nTodas as mídias e compartilhamentos dele também serão removidos.&quot;)) {
+<span class="nc" id="L121">            return;</span>
+        }
+<span class="nc" id="L123">        Resposta&lt;Void&gt; r = ctx.eventos().excluir(ev.getId());</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="nc" id="L125">            carregar();</span>
+        } else {
+<span class="nc" id="L127">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="nc" id="L129">    }</span>
+
+    private JFileChooser seletorBackup() {
+<span class="nc" id="L132">        JFileChooser fc = new JFileChooser();</span>
+<span class="nc" id="L133">        fc.addChoosableFileFilter(new FileNameExtensionFilter(&quot;JSON - texto (*.json)&quot;, &quot;json&quot;));</span>
+<span class="nc" id="L134">        fc.addChoosableFileFilter(new FileNameExtensionFilter(&quot;Binário do sistema (*.gev)&quot;, &quot;gev&quot;));</span>
+<span class="nc" id="L135">        fc.setAcceptAllFileFilterUsed(false);</span>
+<span class="nc" id="L136">        return fc;</span>
+    }
+
+    private void exportar() {
+<span class="nc" id="L140">        JFileChooser fc = seletorBackup();</span>
+<span class="nc" id="L141">        fc.setSelectedFile(new File(&quot;meus-eventos.json&quot;));</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {</span>
+<span class="nc" id="L143">            return;</span>
+        }
+<span class="nc" id="L145">        File destino = fc.getSelectedFile();</span>
+<span class="nc" id="L146">        String ext = ((FileNameExtensionFilter) fc.getFileFilter()).getExtensions()[0];</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (!destino.getName().toLowerCase().endsWith(&quot;.&quot; + ext)) {</span>
+<span class="nc" id="L148">            destino = new File(destino.getParentFile(), destino.getName() + &quot;.&quot; + ext);</span>
+        }
+<span class="nc bnc" id="L150" title="All 4 branches missed.">        if (destino.exists() &amp;&amp; !ctx.mensagens().confirmar(this, &quot;O arquivo já existe. Substituir?&quot;)) {</span>
+<span class="nc" id="L151">            return;</span>
+        }
+<span class="nc" id="L153">        Resposta&lt;Integer&gt; r = ctx.backup().exportar(destino);</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="nc" id="L155">            ctx.mensagens().info(this, r.getDados() + &quot; evento(s) exportado(s) para\n&quot; + destino.getAbsolutePath()</span>
+<span class="nc" id="L156">                    + &quot;\nFormato: &quot; + BackupController.formatoDoArquivo(destino));</span>
+        } else {
+<span class="nc" id="L158">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="nc" id="L160">    }</span>
+
+    private void importar() {
+<span class="nc" id="L163">        JFileChooser fc = seletorBackup();</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {</span>
+<span class="nc" id="L165">            return;</span>
+        }
+<span class="nc" id="L167">        Resposta&lt;ResultadoImportacao&gt; r = ctx.backup().importar(fc.getSelectedFile());</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="nc" id="L169">            ctx.mensagens().info(this, r.getDados().resumo());</span>
+<span class="nc" id="L170">            carregar();</span>
+        } else {
+<span class="nc" id="L172">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="nc" id="L174">    }</span>
+
+    public JTable getTabela() {
+<span class="fc" id="L177">        return tabela;</span>
+    }
+
+    public FiltroEventosPanel getFiltros() {
+<span class="nc" id="L181">        return filtros;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

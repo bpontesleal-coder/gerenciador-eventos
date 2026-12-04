@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Formatos.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">Formatos.java</span></div><h1>Formatos.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
+/** Conversões de datas, tamanhos e durações entre a tela e o sistema. */
+public final class Formatos {
+
+<span class="fc" id="L11">    public static final DateTimeFormatter DATA =</span>
+<span class="fc" id="L12">            DateTimeFormatter.ofPattern(&quot;dd/MM/uuuu&quot;).withResolverStyle(ResolverStyle.STRICT);</span>
+
+    private Formatos() {
+    }
+
+    public static String data(LocalDate d) {
+<span class="pc bpc" id="L18" title="1 of 2 branches missed.">        return d == null ? &quot;&quot; : d.format(DATA);</span>
+    }
+
+    /** Retorna null se o texto estiver vazio ou não for uma data válida (ex.: 31/02/2026). */
+    public static LocalDate data(String texto) {
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (texto == null) {</span>
+<span class="fc" id="L24">            return null;</span>
+        }
+<span class="fc" id="L26">        String t = texto.trim();</span>
+<span class="pc bpc" id="L27" title="2 of 6 branches missed.">        if (t.isEmpty() || t.contains(&quot;_&quot;) || t.equals(&quot;/  /&quot;)) {</span>
+<span class="fc" id="L28">            return null;</span>
+        }
+        try {
+<span class="fc" id="L31">            return LocalDate.parse(t, DATA);</span>
+<span class="fc" id="L32">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L33">            return null;</span>
+        }
+    }
+
+    public static boolean vazio(String texto) {
+<span class="pc bpc" id="L38" title="2 of 4 branches missed.">        return texto == null || texto.replace(&quot;/&quot;, &quot;&quot;).replace(&quot;_&quot;, &quot;&quot;).isBlank();</span>
+    }
+
+    public static String tamanho(long bytes) {
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (bytes &lt; 1024) {</span>
+<span class="nc" id="L43">            return bytes + &quot; B&quot;;</span>
+        }
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (bytes &lt; 1024 * 1024) {</span>
+<span class="nc" id="L46">            return String.format(&quot;%.1f KB&quot;, bytes / 1024.0);</span>
+        }
+<span class="nc" id="L48">        return String.format(&quot;%.1f MB&quot;, bytes / (1024.0 * 1024));</span>
+    }
+
+    /** Duração no formato mm:ss (ou h:mm:ss para vídeos com mais de uma hora). */
+    public static String duracao(double segundos) {
+<span class="nc bnc" id="L53" title="All 6 branches missed.">        if (Double.isNaN(segundos) || Double.isInfinite(segundos) || segundos &lt; 0) {</span>
+<span class="nc" id="L54">            return &quot;00:00&quot;;</span>
+        }
+<span class="nc" id="L56">        long total = (long) segundos;</span>
+<span class="nc" id="L57">        long h = total / 3600;</span>
+<span class="nc" id="L58">        long m = (total % 3600) / 60;</span>
+<span class="nc" id="L59">        long s = total % 60;</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        return h &gt; 0 ? String.format(&quot;%d:%02d:%02d&quot;, h, m, s) : String.format(&quot;%02d:%02d&quot;, m, s);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

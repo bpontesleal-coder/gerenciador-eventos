@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventoFormDialog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Gerenciador de Eventos</a> &gt; <a href="index.source.html" class="el_package">br.edu.prj.eventos.views</a> &gt; <span class="el_source">EventoFormDialog.java</span></div><h1>EventoFormDialog.java</h1><pre class="source lang-java linenums">package br.edu.prj.eventos.views;
+
+import br.edu.prj.eventos.controllers.Resposta;
+import br.edu.prj.eventos.entities.Evento;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Window;
+import java.time.LocalDate;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFormattedTextField;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+/** Tela &quot;Cadastro de evento&quot; (inclusão e edição). */
+public class EventoFormDialog extends JDialog {
+
+    private final ContextoTela ctx;
+    private final Evento original;
+<span class="fc" id="L27">    private final JTextField nome = Tema.comNome(new JTextField(28), &quot;campoNomeEvento&quot;);</span>
+<span class="fc" id="L28">    private final JFormattedTextField data = FiltroEventosPanel.campoData(&quot;campoDataEvento&quot;);</span>
+<span class="fc" id="L29">    private final JTextField local = Tema.comNome(new JTextField(28), &quot;campoLocalEvento&quot;);</span>
+<span class="fc" id="L30">    private final JTextArea descricao = Tema.comNome(new JTextArea(5, 28), &quot;campoDescricaoEvento&quot;);</span>
+<span class="fc" id="L31">    private final JButton salvar = Tema.comNome(Tema.botaoPrimario(&quot;Salvar&quot;, Icones.SALVAR), &quot;botaoSalvarEvento&quot;);</span>
+    private Evento salvo;
+
+    public EventoFormDialog(Window pai, ContextoTela ctx, Evento evento) {
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        super(pai, evento == null ? &quot;Novo evento&quot; : &quot;Editar evento&quot;, ModalityType.APPLICATION_MODAL);</span>
+<span class="fc" id="L36">        this.ctx = ctx;</span>
+<span class="fc" id="L37">        this.original = evento;</span>
+<span class="fc" id="L38">        descricao.setLineWrap(true);</span>
+<span class="fc" id="L39">        descricao.setWrapStyleWord(true);</span>
+
+<span class="fc" id="L41">        JPanel form = new JPanel(new GridBagLayout());</span>
+<span class="fc" id="L42">        form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));</span>
+<span class="fc" id="L43">        GridBagConstraints c = new GridBagConstraints();</span>
+<span class="fc" id="L44">        c.insets = new Insets(5, 5, 5, 5);</span>
+<span class="fc" id="L45">        c.anchor = GridBagConstraints.NORTHWEST;</span>
+<span class="fc" id="L46">        c.gridx = 0; c.gridy = 0; form.add(new JLabel(&quot;Nome*:&quot;), c);</span>
+<span class="fc" id="L47">        c.gridx = 1; form.add(nome, c);</span>
+<span class="fc" id="L48">        c.gridx = 0; c.gridy = 1; form.add(new JLabel(&quot;Data* (dd/mm/aaaa):&quot;), c);</span>
+<span class="fc" id="L49">        c.gridx = 1; form.add(data, c);</span>
+<span class="fc" id="L50">        c.gridx = 0; c.gridy = 2; form.add(new JLabel(&quot;Local*:&quot;), c);</span>
+<span class="fc" id="L51">        c.gridx = 1; form.add(local, c);</span>
+<span class="fc" id="L52">        c.gridx = 0; c.gridy = 3; form.add(new JLabel(&quot;Descrição:&quot;), c);</span>
+<span class="fc" id="L53">        c.gridx = 1; form.add(new JScrollPane(descricao), c);</span>
+
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (evento != null) {</span>
+<span class="nc" id="L56">            nome.setText(evento.getNome());</span>
+<span class="nc" id="L57">            data.setText(Formatos.data(evento.getData()));</span>
+<span class="nc" id="L58">            local.setText(evento.getLocal());</span>
+<span class="nc" id="L59">            descricao.setText(evento.getDescricao());</span>
+        }
+
+<span class="fc" id="L62">        JButton cancelar = Tema.botao(&quot;Cancelar&quot;, Icones.CANCELAR);</span>
+<span class="fc" id="L63">        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));</span>
+<span class="fc" id="L64">        botoes.add(cancelar);</span>
+<span class="fc" id="L65">        botoes.add(salvar);</span>
+
+<span class="fc" id="L67">        JPanel raiz = new JPanel(new BorderLayout());</span>
+<span class="fc" id="L68">        raiz.add(Tema.cabecalho(getTitle(), &quot;O autor será você (usuário autenticado)&quot;, Icones.EVENTO),</span>
+                BorderLayout.NORTH);
+<span class="fc" id="L70">        raiz.add(form, BorderLayout.CENTER);</span>
+<span class="fc" id="L71">        raiz.add(botoes, BorderLayout.SOUTH);</span>
+<span class="fc" id="L72">        setContentPane(raiz);</span>
+
+<span class="fc" id="L74">        salvar.addActionListener(e -&gt; salvar());</span>
+<span class="pc" id="L75">        cancelar.addActionListener(e -&gt; dispose());</span>
+<span class="fc" id="L76">        pack();</span>
+<span class="fc" id="L77">        setLocationRelativeTo(pai);</span>
+<span class="fc" id="L78">    }</span>
+
+    private void salvar() {
+<span class="fc" id="L81">        LocalDate d = Formatos.data(data.getText());</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (d == null) {</span>
+<span class="fc" id="L83">            ctx.mensagens().erro(this, &quot;Informe uma data válida no formato dd/mm/aaaa.&quot;);</span>
+<span class="fc" id="L84">            return;</span>
+        }
+<span class="fc" id="L86">        Evento dados = new Evento(nome.getText(), d, local.getText(), descricao.getText());</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        Long id = original == null ? null : original.getId();</span>
+<span class="fc" id="L88">        Resposta&lt;Evento&gt; r = ctx.eventos().salvar(id, dados);</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (r.isSucesso()) {</span>
+<span class="fc" id="L90">            salvo = r.getDados();</span>
+<span class="fc" id="L91">            ctx.mensagens().info(this, r.getMensagem());</span>
+<span class="fc" id="L92">            dispose();</span>
+        } else {
+<span class="nc" id="L94">            ctx.mensagens().erro(this, r.getMensagem());</span>
+        }
+<span class="fc" id="L96">    }</span>
+
+    public Evento getSalvo() {
+<span class="fc" id="L99">        return salvo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

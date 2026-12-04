@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="9.218" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="autorCriaEventoComMidiasCompartilhaEVisualizadorConsultaAteRevogar" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="2.459"/>
+  <testcase name="validacaoNaTelaDeCadastroDeEvento" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="0.375"/>
+  <testcase name="playerDeVideoAbreEApagaOTemporarioAoFechar" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="4.124">
+    <system-err><![CDATA[Dec 04, 2026 8:02:11 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @67545b57'
+]]></system-err>
+  </testcase>
+  <testcase name="administradorCadastraUsuarioQueTrocaAPropriaSenha" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="1.249"/>
+  <testcase name="loginInvalidoMostraMensagemEContinuaNaTelaDeLogin" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="0.202"/>
+  <testcase name="cadaPerfilVeSomenteSuasTelas" classname="br.edu.prj.eventos.e2e.InterfaceGraficaE2ETest" time="0.802"/>
+</testsuite>
