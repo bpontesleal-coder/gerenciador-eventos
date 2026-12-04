@@ -1,0 +1,20 @@
+id;nome;data;local;descricao;esperado
+CP-EV-01;Festa junina;24/06/2026;Escola;Com quadrilha;true
+CP-EV-02;Festa junina;24/06/2026;Escola;;true
+CP-EV-03;;24/06/2026;Escola;;false
+CP-EV-04;"   ";24/06/2026;Escola;;false
+CP-EV-05;Festa;;Escola;;false
+CP-EV-06;Festa;31/02/2026;Escola;;false
+CP-EV-07;Festa;24/06/2026;;;false
+CP-EV-08;Festa;24/06/2026;"   ";;false
+CP-EV-09;Festa;01/01/1900;Escola;;true
+CP-EV-10;Festa;31/12/1899;Escola;;false
+CP-EV-11;Festa;31/12/2100;Escola;;true
+CP-EV-12;Festa;01/01/2101;Escola;;false
+CP-EV-13;{150};24/06/2026;Escola;;true
+CP-EV-14;{151};24/06/2026;Escola;;false
+CP-EV-15;Festa;24/06/2026;Escola;{2000};true
+CP-EV-16;Festa;24/06/2026;Escola;{2001};false
+CP-EV-17;Festa;29/02/2028;Escola;;true
+CP-EV-18;Festa;29/02/2027;Escola;;false
+CP-EV-19;"Robert'); DROP TABLE eventos;--";24/06/2026;Escola;;true

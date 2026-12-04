@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(mvn:*)",
+      "Bash(Scripts/testes.sh:*)",
+      "Bash(Scripts/auditoria.sh:*)",
+      "Bash(.agent/hooks/verificar.sh:*)",
+      "Bash(.agent/hooks/checar-camadas.sh:*)",
+      "Bash(java -jar target/gerenciador-eventos.jar)",
+      "Read(Src/**)",
+      "Read(Docs/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/*.pem)",
+      "Read(~/.ssh/**)",
+      "Bash(rm -rf /*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".agent/hooks/checar-camadas.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".agent/hooks/lembrete-verificacao.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
